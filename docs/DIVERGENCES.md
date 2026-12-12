@@ -48,3 +48,13 @@ Current resync resets the peer cursor to zero. The research correctly notes this
 ## Synced attr manifest
 
 `ensure_domains` data is extracted as data in `src/agents_oplog_spec/data/seed_manifest.json`, plus core attrs from `agents-store/src/agents_store/seed.sql`. Write classes in this seed are conservative initial labels (`unspecified` wherever authority was not already obvious) and require integrator review; they are schema metadata, not implemented authorization.
+
+## Adoption notes for the integration wave
+
+1. Adopt validators at the outermost receive boundary and catch `EnvelopeError` per frame if batch survival is desired. Do not mutate malformed frames into valid ones.
+2. Adopt `canonical_envelope_bytes` only after the signing envelope is defined; signing must cover exactly the canonical object and must not re-serialize with ordinary `json.dumps`.
+3. Replace both klanker and relay `_fresh_ord`/`next_seq` copies with this module. Relay's unfiltered `MAX(ord)` behavior is the one active semantic bug found in the copies.
+4. Keep `ops_since` SQL filtering and in-memory echo filters aligned through one shared prefix tuple; do not treat `BoundedSeen` as durable dedupe.
+5. Use the seeded manifest as a compatibility baseline, then review every `write_class: unspecified` before wiring authorization. The manifest is intentionally data-only.
+6. Do not advance a store compaction floor until resync means snapshot+floor; cursor-zero resync is only a legacy full-history reset.
+7. Plane ACL fixtures remain policy design work for the signed-frame wave. This package records plane and signer identity labels but does not pretend that membership checking is end-to-end authorization.
