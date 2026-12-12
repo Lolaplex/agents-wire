@@ -1,0 +1,50 @@
+# Divergences discovered while extracting the op-log contract
+
+Pinned reading context: `klanker/docs/research/store-integration.md` Q6/§5.1 and the development checkouts of `agents-store`, `agents-sync`, `klanker`, and `agents-relay` inspected during the initial implementation wave. This file is contract archaeology plus adoption warnings; it is not a claim that the consuming repos have already been rewired.
+
+## Wire envelope validation
+
+Canonical behavior in this package is intentionally louder than `agents_sync.opdist.receive`:
+
+1. **Unknown keys are refused.** Current `opdist` reads known fields and therefore ignores additional envelope keys. That is unsafe for signatures because unsigned mutable data can ride inside a signed outer object. Canonical v1/v2 envelopes contain exactly their contract keys.
+2. **`added` is strict bool.** Current `opdist` coerces with `bool(d["added"])`, so strings such as `"false"` become true. The spec raises `EnvelopeError`.
+3. **Nonempty HLCs are shape-checked at the envelope boundary.** Current `opdist` checks only `isinstance(hlc, str)` and lets store ingest produce `bad_hlc`. The spec refuses malformed nonempty HLCs before ingest. Empty string remains a legacy pre-v6 compatibility form unless `strict_hlc=True`.
+4. **Empty non-scrub datom operations are refused.** `ops_since` already suppresses local non-scrub txs with zero shippable datoms. Scrub envelopes are the sole defined empty-datom operation because the tombstone is the payload.
+5. **Scrub notes are parsed at the envelope boundary.** Malformed scrub notes are not valid v1 frames.
+6. **The v1 local `agent` field is not on the wire.** `agents-store` `ops_since` exposes `agent`, and records writes pass it locally, but `pack_ops` drops it. The spec preserves that current wire fact; signer/author identity must be designed separately rather than pretending `agent` already replicates.
+
+These are validation divergences, not semantic ingest divergences. Valid current production traffic should still validate, except traffic already relying on truthy/falsy `added` coercion or unknown extension keys.
+
+## HLC helper divergence — who is right?
+
+There are three copies/behaviors:
+
+- `agents-store/src/agents_store/hlc.py` owns strict HLC shape, normalization, lexical ordering, counter overflow, and the 60-second drift clamp. It is correct and is ported as the contract.
+- `klanker/src/klanker/msgsync.py::_fresh_ord` seeds from `MAX(ord) ... WHERE ord GLOB HLC_GLOB`. This is the correct existing helper semantics because legacy/non-HLC order keys must not inflate the seed.
+- `agents-relay/src/agents_relay/storeproj.py::_fresh_ord` scans unfiltered `MAX(ord)`. This is divergent and wrong: any high-sorting malformed or legacy key can pin every later rewrite ord at that inflated millisecond. Relay should adopt the spec helper.
+
+`next_seq` is textually equivalent in klanker and relay and is canonical as specified here.
+
+One edge tightening: SQLite `HLC_GLOB` fixes the numeric widths but cannot fully validate the node alphabet. The spec helper scans descending `HLC_GLOB` candidates and uses the first strict `is_hlc` row. This preserves klanker's documented invariant even if a pathological high-sorting key matches the loose glob; the store itself should never mint such keys.
+
+## Origin/actor grammar divergence
+
+Klanker defines local projection classes `proj/import/bind/notif/map/board/state` and exact per-node echo prefixes. Relay copies the helper functions but also mints `relay@<node>:<session>` tombstones while documenting that `relay@` does **not** drain through the `proj` local-origin lane. The spec therefore recognizes `relay` as a deployed class but deliberately excludes it from `LOCAL_ACTOR_KINDS`; adoption must either migrate those writes to a `proj@` identity where appropriate or explicitly configure relay-local prefixes. Silent inclusion would change replication topology.
+
+The durable dedupe identity is exactly `(origin_actor, origin_seq)`; `BoundedSeen` and echo filters are volatile transport optimizations, not semantic identity.
+
+## Canonical serialization
+
+No consuming repo previously had a canonical byte contract. The spec introduces `oplog-canonical-json/1`; there is therefore no implementation divergence to reconcile, but there is a compatibility caution: ordinary `json.dumps` output is not acceptable as a signing profile because key order, whitespace, Unicode escaping, and number rendering are not pinned to this exact byte profile.
+
+Canonical v1 signing bytes sort datom rows by `(e,a,v,added)` but do **not** collapse rows. Collapse depends on store semantics and, for cardinality collapse, on attr registry state; a registry-neutral serialization layer must not pretend it can fully semantic-normalize an op.
+
+## Ack/resync semantics
+
+The current ack rule is confirmed: `klanker/wssync.py` sends `ack` only when a batch has zero refusals/errors. Any refusal withholds ack so the sender retains the cursor and redelivers; redelivery is the schema-skew healing path. The spec keeps this rule.
+
+Current resync resets the peer cursor to zero. The research correctly notes this cannot solve a nonzero store compaction floor because zero is still below the floor. The spec validates the existing control shape for compatibility but documents it as incomplete until snapshot+floor ships as one coherent feature.
+
+## Synced attr manifest
+
+`ensure_domains` data is extracted as data in `src/agents_oplog_spec/data/seed_manifest.json`, plus core attrs from `agents-store/src/agents_store/seed.sql`. Write classes in this seed are conservative initial labels (`unspecified` wherever authority was not already obvious) and require integrator review; they are schema metadata, not implemented authorization.
