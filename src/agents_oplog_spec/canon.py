@@ -11,11 +11,12 @@ Profile ``oplog-canonical-json/1``:
   and reverse solidus; Python/JSON short escapes are used where available;
   the solidus is never escaped; lone surrogates are refused;
 * integers use base-10 without leading zeros; booleans are not numbers;
-* finite floats use Python's shortest-round-trip representation after
-  lower-casing and exponent normalization, except integral finite values
-  below 1e21 are emitted as integers and signed zero as ``0``. This is a
-  strict Python-suite profile pinned by golden bytes; do not substitute a
-  library-dependent ``json.dumps`` invocation;
+* finite floats use the ECMAScript/RFC-8785-style shortest-round-trip
+  number profile implemented in stdlib Python: integral finite values below
+  1e21 are emitted as integers, fixed notation is used in [1e-6, 1e21),
+  exponent notation outside that range has no leading exponent zeros, and
+  signed zero is emitted as ``0``. Do not substitute a library-dependent
+  ``json.dumps`` invocation;
 * v1 datom rows are ordered canonically by UTF-8 byte tuple
   ``(e, a, v, added)`` with retraction (false) before assertion (true).
   Rows are not collapsed here: canonicalization is attr-registry-neutral
@@ -94,14 +95,39 @@ def _number(value: int | float) -> str:
     if value.is_integer() and abs(value) < 1e21:
         return str(int(value))
     out = repr(value).lower()
-    if "e" in out:
-        mantissa, exponent = out.split("e", 1)
-        sign = ""
-        if exponent.startswith(("+", "-")):
-            sign, exponent = exponent[0], exponent[1:]
-        exponent = exponent.lstrip("0") or "0"
-        out = mantissa + "e" + sign + exponent
-    return out
+    if "e" not in out:
+        return out
+
+    mantissa, exponent_text = out.split("e", 1)
+    exponent = int(exponent_text)
+    negative = mantissa.startswith("-")
+    unsigned_mantissa = mantissa[1:] if negative else mantissa
+
+    # ECMAScript/JCS uses fixed decimal notation for [1e-6, 1e21),
+    # whereas Python repr switches to scientific notation much earlier
+    # for small values and large integers. Transform the same shortest
+    # digits rather than changing rounding or precision.
+    if -6 <= exponent < 21:
+        digits = unsigned_mantissa.replace(".", "")
+        decimal_pos = exponent + 1
+        if decimal_pos <= 0:
+            fixed = "0." + ("0" * (-decimal_pos)) + digits
+        elif decimal_pos >= len(digits):
+            fixed = digits + ("0" * (decimal_pos - len(digits)))
+        else:
+            fixed = digits[:decimal_pos] + "." + digits[decimal_pos:]
+        if "." in fixed:
+            fixed = fixed.rstrip("0").rstrip(".")
+        return ("-" if negative else "") + fixed
+
+    sign = ""
+    exp_digits = exponent_text
+    if exp_digits.startswith(("+", "-")):
+        sign, exp_digits = exp_digits[0], exp_digits[1:]
+    exp_digits = exp_digits.lstrip("0") or "0"
+    if unsigned_mantissa.endswith(".0"):
+        unsigned_mantissa = unsigned_mantissa[:-2]
+    return ("-" if negative else "") + unsigned_mantissa + "e" + sign + exp_digits
 
 
 def _encode(value: Any) -> str:
