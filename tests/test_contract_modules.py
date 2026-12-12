@@ -1,0 +1,106 @@
+import unittest
+
+from agents_oplog_spec.envelope import validate_ack, validate_batch, validate_resync
+from agents_oplog_spec.errors import ActorError, EnvelopeError
+from agents_oplog_spec.hlc import (
+    Hlc,
+    format_hlc,
+    fresh_ord_from_max,
+    is_hlc,
+    normalize_node_id,
+    parse_hlc,
+)
+from agents_oplog_spec.manifest import load_seed_manifest
+from agents_oplog_spec.ops import encode_attr_scrub, parse_scrub_note, value_fingerprint
+from agents_oplog_spec.origin import is_local_origin, local_origin_prefixes, parse_actor, should_suppress_echo
+
+
+class HlcTests(unittest.TestCase):
+    def test_shape_parse_and_normalization(self):
+        self.assertTrue(is_hlc("0000000017000.00042.node_1"))
+        self.assertEqual(parse_hlc("0000000017000.00042.node_1"), (17000, 42, "node_1"))
+        self.assertEqual(normalize_node_id("did:key:z abc"), "k_91f07593789bd68a")
+        self.assertEqual(format_hlc(17000, 42, "node"), "0000000017000.00042.node")
+
+    def test_tick_order_and_observe_clamp(self):
+        clock = Hlc("node")
+        one = clock.tick()
+        two = clock.tick()
+        self.assertLess(one, two)
+        clock.observe("9999999999999.99999.other")
+        three = clock.tick()
+        self.assertTrue(is_hlc(three))
+        self.assertLess(int(three.split(".", 1)[0]), 9999999999999)
+
+    def test_fresh_ord_only_valid_hlc_seed(self):
+        # Klanker semantics: malformed/legacy max ord never inflates the seed.
+        self.assertEqual(
+            fresh_ord_from_max("9999999999999.00000.bad node!", "node", now_ms=17000),
+            "0000000017000.00000.node",
+        )
+        self.assertEqual(
+            fresh_ord_from_max("0000000017000.00000.node", "node", now_ms=17000),
+            "0000000017001.00000.node",
+        )
+
+
+class OriginAndOpsTests(unittest.TestCase):
+    def test_actor_grammar(self):
+        actor = parse_actor("proj@node1:session:abc")
+        self.assertTrue(actor.classified)
+        self.assertTrue(actor.local_class)
+        bare = parse_actor("node1")
+        self.assertFalse(bare.classified)
+        with self.assertRaises(ActorError):
+            parse_actor("bad actor")
+
+    def test_echo_suppression(self):
+        prefixes = local_origin_prefixes("node1")
+        self.assertIn("proj@node1:", prefixes)
+        self.assertTrue(is_local_origin(None, "node1"))
+        self.assertTrue(is_local_origin("node1", "node1"))
+        self.assertTrue(is_local_origin("proj@node1:x", "node1"))
+        self.assertFalse(is_local_origin("proj@node2:x", "node1"))
+        self.assertTrue(should_suppress_echo("proj@peer:x", peer="peer", exclude_origin_prefixes=("proj@peer:",)))
+
+    def test_scrub_note_vocabulary(self):
+        note = encode_attr_scrub("test:title", "secret")
+        self.assertEqual(note, "attr-hash:test:title:2bb80d537b1d")
+        parsed = parse_scrub_note(note)
+        self.assertEqual(parsed.kind, "attr_hash")
+        self.assertEqual(parsed.target, "test:title")
+        self.assertEqual(value_fingerprint("secret"), "2bb80d537b1d")
+        self.assertEqual(parse_scrub_note("entity:1").kind, "entity")
+
+
+class FrameTests(unittest.TestCase):
+    def test_batch_ack_resync_validation(self):
+        env = {
+            "v": 1, "actor": "nodeA", "seq": 1,
+            "hlc": "0000000017000.00000.nodeA", "op": "assert", "note": None,
+            "datoms": [{"e": "e", "a": "a", "v": "v", "added": True}],
+        }
+        batch = validate_batch({"v": 1, "ws": "ws1", "batch_cursor": 7, "envelopes": [env]})
+        self.assertEqual(batch["batch_cursor"], 7)
+        self.assertEqual(validate_ack({"ws": "ws1", "cursor": 7})["cursor"], 7)
+        self.assertEqual(validate_resync({"user": "u1"}), {"user": "u1"})
+        with self.assertRaises(EnvelopeError):
+            validate_batch({"v": 1, "ws": "ws1", "user": "u", "batch_cursor": 7, "envelopes": []})
+        with self.assertRaises(EnvelopeError):
+            validate_ack({"ws": "ws1", "cursor": -1})
+
+
+class ManifestTests(unittest.TestCase):
+    def test_seed_manifest_valid_and_nonempty(self):
+        doc = load_seed_manifest()
+        self.assertEqual(doc["manifest"], "agents-oplog-attrs")
+        self.assertEqual(len(doc["attrs"]), 113)
+        names = {row["name"] for row in doc["attrs"]}
+        self.assertIn("msg:session", names)
+        self.assertIn("state:value", names)
+        self.assertIn("title", names)
+        self.assertIn("artifact:row", names)
+
+
+if __name__ == "__main__":
+    unittest.main()

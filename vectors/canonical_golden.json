@@ -1,0 +1,97 @@
+{
+  "profile": "oplog-canonical-json/1",
+  "vectors": [
+    {
+      "name": "json-scalar-key-profile",
+      "kind": "json",
+      "input": {
+        "z": 1,
+        "a": "é",
+        "aa": "\u0001",
+        "n": [
+          true,
+          null,
+          -2,
+          1.0,
+          0.5,
+          1e-07,
+          1e+20
+        ],
+        "é": 2
+      },
+      "canonical_text": "{\"a\":\"é\",\"aa\":\"\\u0001\",\"n\":[true,null,-2,1,0.5,1e-7,100000000000000000000],\"z\":1,\"é\":2}",
+      "sha256": "fc267b2850c201cf5d79ab28411f51057b01c423a0b37214187a45f3aa22d305",
+      "byte_length": 89
+    },
+    {
+      "name": "v1-datom-op-canonical-order",
+      "kind": "envelope",
+      "input": {
+        "v": 1,
+        "actor": "nodeA",
+        "seq": 7,
+        "hlc": "0000000017000.00042.nodeA",
+        "op": "assert",
+        "note": null,
+        "datoms": [
+          {
+            "e": "e2",
+            "a": "z",
+            "v": "last",
+            "added": true
+          },
+          {
+            "e": "e1",
+            "a": "x",
+            "v": "same",
+            "added": true
+          },
+          {
+            "e": "e1",
+            "a": "x",
+            "v": "same",
+            "added": false
+          },
+          {
+            "e": "e1",
+            "a": "a",
+            "v": "é",
+            "added": true
+          }
+        ]
+      },
+      "canonical_text": "{\"actor\":\"nodeA\",\"datoms\":[{\"a\":\"a\",\"added\":true,\"e\":\"e1\",\"v\":\"é\"},{\"a\":\"x\",\"added\":false,\"e\":\"e1\",\"v\":\"same\"},{\"a\":\"x\",\"added\":true,\"e\":\"e1\",\"v\":\"same\"},{\"a\":\"z\",\"added\":true,\"e\":\"e2\",\"v\":\"last\"}],\"hlc\":\"0000000017000.00042.nodeA\",\"note\":null,\"op\":\"assert\",\"seq\":7,\"v\":1}",
+      "sha256": "c53c3269f85d6e61b39cc694815c2e8428b7d3e562b7ad88f5bafa65450dc015",
+      "byte_length": 273
+    },
+    {
+      "name": "v2-events-canonical-keys",
+      "kind": "envelope",
+      "input": {
+        "v": 2,
+        "actor": "nodeA",
+        "seq": 8,
+        "hlc": "0000000017000.00043.nodeA",
+        "op": "events",
+        "note": "n",
+        "events": [
+          {
+            "session": "s",
+            "type": "message",
+            "ts": "2024-01-01T00:00:00Z",
+            "sync_scope": "workspace",
+            "origin_class": "first_party",
+            "event_id": "evt1",
+            "metadata": {
+              "b": 2,
+              "a": 1
+            }
+          }
+        ]
+      },
+      "canonical_text": "{\"actor\":\"nodeA\",\"events\":[{\"event_id\":\"evt1\",\"metadata\":{\"a\":1,\"b\":2},\"origin_class\":\"first_party\",\"session\":\"s\",\"sync_scope\":\"workspace\",\"ts\":\"2024-01-01T00:00:00Z\",\"type\":\"message\"}],\"hlc\":\"0000000017000.00043.nodeA\",\"note\":\"n\",\"op\":\"events\",\"seq\":8,\"v\":2}",
+      "sha256": "94a4157aec249f2e34dae422e1c6a0cf8e1c9402f3cb69aadcad2ba485d16d37",
+      "byte_length": 259
+    }
+  ]
+}

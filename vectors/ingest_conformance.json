@@ -1,0 +1,465 @@
+{
+  "format": "agents-oplog-conformance/1",
+  "vectors": [
+    {
+      "name": "same-ord cardinality collapse",
+      "attrs": [
+        {
+          "name": "test:title",
+          "value_type": "text",
+          "cardinality": "one"
+        }
+      ],
+      "steps": [
+        {
+          "op": {
+            "v": 1,
+            "actor": "nodeA",
+            "seq": 1,
+            "hlc": "0000000017000.00000.nodeA",
+            "op": "assert",
+            "note": null,
+            "datoms": [
+              {
+                "e": "entity:1",
+                "a": "test:title",
+                "v": "alpha",
+                "added": true
+              },
+              {
+                "e": "entity:1",
+                "a": "test:title",
+                "v": "beta",
+                "added": true
+              }
+            ]
+          },
+          "expect": {
+            "applied": 1,
+            "dupes": 0,
+            "refused": 1
+          },
+          "current": [
+            {
+              "e": "entity:1",
+              "a": "test:title",
+              "v": "beta"
+            }
+          ],
+          "refusal_reasons": [
+            "card_one_same_ord"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "retract-wins inside one tx",
+      "attrs": [
+        {
+          "name": "test:tag",
+          "value_type": "text",
+          "cardinality": "many"
+        }
+      ],
+      "steps": [
+        {
+          "op": {
+            "v": 1,
+            "actor": "nodeA",
+            "seq": 2,
+            "hlc": "0000000017000.00000.nodeA",
+            "op": "assert",
+            "note": null,
+            "datoms": [
+              {
+                "e": "entity:1",
+                "a": "test:tag",
+                "v": "red",
+                "added": true
+              },
+              {
+                "e": "entity:1",
+                "a": "test:tag",
+                "v": "red",
+                "added": false
+              }
+            ]
+          },
+          "expect": {
+            "applied": 1,
+            "dupes": 0,
+            "refused": 0
+          },
+          "current": [],
+          "refusal_reasons": []
+        }
+      ]
+    },
+    {
+      "name": "redelivery after unknown_attr heals",
+      "attrs": [],
+      "steps": [
+        {
+          "op": {
+            "v": 1,
+            "actor": "nodeA",
+            "seq": 3,
+            "hlc": "0000000017000.00000.nodeA",
+            "op": "assert",
+            "note": null,
+            "datoms": [
+              {
+                "e": "entity:late",
+                "a": "test:late",
+                "v": "yes",
+                "added": true
+              }
+            ]
+          },
+          "expect": {
+            "applied": 0,
+            "dupes": 0,
+            "refused": 1
+          },
+          "current": [],
+          "refusal_reasons": [
+            "unknown_attr"
+          ]
+        },
+        {
+          "register_attrs": [
+            {
+              "name": "test:late",
+              "value_type": "text",
+              "cardinality": "one"
+            }
+          ],
+          "op": {
+            "v": 1,
+            "actor": "nodeA",
+            "seq": 3,
+            "hlc": "0000000017000.00000.nodeA",
+            "op": "assert",
+            "note": null,
+            "datoms": [
+              {
+                "e": "entity:late",
+                "a": "test:late",
+                "v": "yes",
+                "added": true
+              }
+            ]
+          },
+          "expect": {
+            "applied": 1,
+            "dupes": 0,
+            "refused": 0
+          },
+          "current": [
+            {
+              "e": "entity:late",
+              "a": "test:late",
+              "v": "yes"
+            }
+          ],
+          "refusal_reasons": [
+            "unknown_attr"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "entity scrub replay gates pre-cutoff redelivery",
+      "attrs": [
+        {
+          "name": "test:title",
+          "value_type": "text",
+          "cardinality": "one"
+        }
+      ],
+      "steps": [
+        {
+          "op": {
+            "v": 1,
+            "actor": "nodeA",
+            "seq": 10,
+            "hlc": "0000000017000.00000.nodeA",
+            "op": "assert",
+            "note": null,
+            "datoms": [
+              {
+                "e": "entity:scrub",
+                "a": "test:title",
+                "v": "secret",
+                "added": true
+              }
+            ]
+          },
+          "expect": {
+            "applied": 1,
+            "dupes": 0,
+            "refused": 0
+          },
+          "current": [
+            {
+              "e": "entity:scrub",
+              "a": "test:title",
+              "v": "secret"
+            }
+          ]
+        },
+        {
+          "op": {
+            "v": 1,
+            "actor": "nodeB",
+            "seq": 1,
+            "hlc": "0000000018000.00000.nodeB",
+            "op": "scrub",
+            "note": "entity:scrub",
+            "datoms": []
+          },
+          "expect": {
+            "applied": 1,
+            "dupes": 0,
+            "refused": 0
+          },
+          "current": []
+        },
+        {
+          "op": {
+            "v": 1,
+            "actor": "nodeA",
+            "seq": 10,
+            "hlc": "0000000017000.00000.nodeA",
+            "op": "assert",
+            "note": null,
+            "datoms": [
+              {
+                "e": "entity:scrub",
+                "a": "test:title",
+                "v": "secret",
+                "added": true
+              }
+            ]
+          },
+          "expect": {
+            "applied": 0,
+            "dupes": 1,
+            "refused": 0
+          },
+          "current": []
+        }
+      ]
+    },
+    {
+      "name": "whole-attr scrub replay gates pre-cutoff redelivery",
+      "attrs": [
+        {
+          "name": "test:title",
+          "value_type": "text",
+          "cardinality": "one"
+        }
+      ],
+      "steps": [
+        {
+          "op": {
+            "v": 1,
+            "actor": "nodeA",
+            "seq": 11,
+            "hlc": "0000000017000.00000.nodeA",
+            "op": "assert",
+            "note": null,
+            "datoms": [
+              {
+                "e": "entity:attr",
+                "a": "test:title",
+                "v": "secret",
+                "added": true
+              }
+            ]
+          },
+          "expect": {
+            "applied": 1,
+            "dupes": 0,
+            "refused": 0
+          },
+          "current": [
+            {
+              "e": "entity:attr",
+              "a": "test:title",
+              "v": "secret"
+            }
+          ]
+        },
+        {
+          "op": {
+            "v": 1,
+            "actor": "nodeB",
+            "seq": 2,
+            "hlc": "0000000018000.00000.nodeB",
+            "op": "scrub",
+            "note": "attr:test:title",
+            "datoms": []
+          },
+          "expect": {
+            "applied": 1,
+            "dupes": 0,
+            "refused": 0
+          },
+          "current": []
+        },
+        {
+          "op": {
+            "v": 1,
+            "actor": "nodeA",
+            "seq": 11,
+            "hlc": "0000000017000.00000.nodeA",
+            "op": "assert",
+            "note": null,
+            "datoms": [
+              {
+                "e": "entity:attr",
+                "a": "test:title",
+                "v": "secret",
+                "added": true
+              }
+            ]
+          },
+          "expect": {
+            "applied": 0,
+            "dupes": 1,
+            "refused": 0
+          },
+          "current": []
+        }
+      ]
+    },
+    {
+      "name": "value-scrub replay gates exact value redelivery",
+      "attrs": [
+        {
+          "name": "test:title",
+          "value_type": "text",
+          "cardinality": "one"
+        }
+      ],
+      "steps": [
+        {
+          "op": {
+            "v": 1,
+            "actor": "nodeA",
+            "seq": 12,
+            "hlc": "0000000017000.00000.nodeA",
+            "op": "assert",
+            "note": null,
+            "datoms": [
+              {
+                "e": "entity:value",
+                "a": "test:title",
+                "v": "secret",
+                "added": true
+              }
+            ]
+          },
+          "expect": {
+            "applied": 1,
+            "dupes": 0,
+            "refused": 0
+          },
+          "current": [
+            {
+              "e": "entity:value",
+              "a": "test:title",
+              "v": "secret"
+            }
+          ]
+        },
+        {
+          "op": {
+            "v": 1,
+            "actor": "nodeB",
+            "seq": 3,
+            "hlc": "0000000018000.00000.nodeB",
+            "op": "scrub",
+            "note": "attr-hash:test:title:2bb80d537b1d",
+            "datoms": []
+          },
+          "expect": {
+            "applied": 1,
+            "dupes": 0,
+            "refused": 0
+          },
+          "current": []
+        },
+        {
+          "op": {
+            "v": 1,
+            "actor": "nodeA",
+            "seq": 12,
+            "hlc": "0000000017000.00000.nodeA",
+            "op": "assert",
+            "note": null,
+            "datoms": [
+              {
+                "e": "entity:value",
+                "a": "test:title",
+                "v": "secret",
+                "added": true
+              }
+            ]
+          },
+          "expect": {
+            "applied": 0,
+            "dupes": 1,
+            "refused": 0
+          },
+          "current": []
+        }
+      ]
+    },
+    {
+      "name": "malformed envelope refusal",
+      "attrs": [],
+      "steps": [
+        {
+          "op": {
+            "v": 1,
+            "actor": "nodeA",
+            "seq": 20,
+            "hlc": "zzzz",
+            "op": "assert",
+            "note": null,
+            "datoms": [
+              {
+                "e": "e",
+                "a": "a",
+                "v": "v",
+                "added": true
+              }
+            ]
+          },
+          "expect_envelope_error": "hlc"
+        },
+        {
+          "op": {
+            "v": 1,
+            "actor": "nodeA",
+            "seq": 21,
+            "hlc": "0000000017000.00000.nodeA",
+            "op": "assert",
+            "note": null,
+            "datoms": [
+              {
+                "e": "e",
+                "a": "a",
+                "v": "v",
+                "added": "true"
+              }
+            ]
+          },
+          "expect_envelope_error": "added"
+        }
+      ]
+    }
+  ]
+}
