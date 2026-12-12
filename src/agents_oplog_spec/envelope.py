@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from typing import Any, Mapping
 
+from .canon import strict_json_loads
 from .errors import EnvelopeError
 from .hlc import is_hlc
 from .ops import TX_OPS, parse_scrub_note, require_tx_op
@@ -294,3 +295,23 @@ def validate_resync(value: Any) -> dict[str, Any]:
     if has_ws == has_user:
         raise _err("$resync", "exactly one of ws or user must be a non-empty string")
     return {"ws": obj["ws"]} if has_ws else {"user": obj["user"]}
+
+
+def parse_envelope_json(data: str | bytes, **kwargs) -> dict[str, Any]:
+    """Strict-JSON parse then validate one v1/v2 envelope."""
+    return validate_envelope(strict_json_loads(data), **kwargs)
+
+
+def parse_batch_json(data: str | bytes) -> dict[str, Any]:
+    """Strict-JSON parse then validate one batch frame."""
+    return validate_batch(strict_json_loads(data))
+
+
+def parse_ack_json(data: str | bytes) -> dict[str, Any]:
+    """Strict-JSON parse then validate one acknowledgement frame."""
+    return validate_ack(strict_json_loads(data))
+
+
+def parse_resync_json(data: str | bytes) -> dict[str, Any]:
+    """Strict-JSON parse then validate one resync control frame."""
+    return validate_resync(strict_json_loads(data))

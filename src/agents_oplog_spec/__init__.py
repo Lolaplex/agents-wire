@@ -14,8 +14,13 @@ from .canon import (  # noqa: E402
     canonical_json_text,
     canonicalize_v1_envelope,
     canonicalize_v2_envelope,
+    strict_json_loads,
 )
 from .envelope import (  # noqa: E402
+    parse_ack_json,
+    parse_batch_json,
+    parse_envelope_json,
+    parse_resync_json,
     validate_ack,
     validate_batch,
     validate_envelope,

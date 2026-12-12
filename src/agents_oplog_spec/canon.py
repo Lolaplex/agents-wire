@@ -162,6 +162,41 @@ def canonical_json_bytes(value: Any) -> bytes:
     return canonical_json_text(value).encode("utf-8")
 
 
+def strict_json_loads(data: str | bytes) -> Any:
+    """Parse JSON with the duplicate-key/non-finite rules of the spec.
+
+    Python's default decoder silently keeps the last duplicate object member
+    and accepts NaN/Infinity extensions. Both behaviors are forbidden here:
+    a duplicate would make canonical signing bytes ambiguous, and non-finite
+    numbers are not JSON values.
+    """
+    if isinstance(data, bytes):
+        try:
+            data = data.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise CanonicalizationError("JSON input is not valid UTF-8") from exc
+    if not isinstance(data, str):
+        raise CanonicalizationError("JSON input must be str or bytes")
+
+    def object_pairs(pairs):
+        out = {}
+        for key, value in pairs:
+            if key in out:
+                raise CanonicalizationError(f"duplicate JSON object key {key!r}")
+            out[key] = value
+        return out
+
+    def bad_constant(name):
+        raise CanonicalizationError(f"{name} is not a JSON canonical number")
+
+    try:
+        value = json.loads(data, object_pairs_hook=object_pairs, parse_constant=bad_constant)
+    except json.JSONDecodeError as exc:
+        raise CanonicalizationError(f"invalid JSON at line {exc.lineno} column {exc.colno}: {exc.msg}") from exc
+    _validate_json(value)
+    return value
+
+
 def datom_sort_key(datom: Mapping[str, Any]) -> tuple[bytes, bytes, bytes, int]:
     """Canonical ordering key for one wire datom row."""
     try:

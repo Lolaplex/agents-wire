@@ -6,6 +6,8 @@ from pathlib import Path
 from agents_oplog_spec import (
     canonical_envelope_bytes,
     canonical_json_bytes,
+    parse_envelope_json,
+    strict_json_loads,
     validate_v1_envelope,
     validate_v2_envelope,
 )
@@ -38,6 +40,16 @@ class CanonicalGoldenTests(unittest.TestCase):
     def test_canonical_envelope_requires_supported_version(self):
         with self.assertRaises(EnvelopeError):
             canonical_envelope_bytes({"v": 99})
+
+    def test_strict_json_refuses_duplicate_keys_and_nonfinite_numbers(self):
+        with self.assertRaisesRegex(CanonicalizationError, "duplicate"):
+            strict_json_loads('{"a":1,"a":2}')
+        with self.assertRaisesRegex(CanonicalizationError, "NaN"):
+            strict_json_loads('{"a":NaN}')
+
+    def test_parse_envelope_json(self):
+        raw = b'{"v":1,"actor":"nodeA","seq":1,"hlc":"0000000017000.00000.nodeA","op":"assert","note":null,"datoms":[{"e":"e","a":"a","v":"v","added":true}]}'
+        self.assertEqual(parse_envelope_json(raw)["actor"], "nodeA")
 
 
 class EnvelopeTests(unittest.TestCase):
