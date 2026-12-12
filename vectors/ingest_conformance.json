@@ -458,6 +458,25 @@
             ]
           },
           "expect_envelope_error": "added"
+        },
+        {
+          "op": {
+            "v": 1,
+            "actor": "nodeA",
+            "seq": 22,
+            "hlc": "0000000017000.00000.nodeA",
+            "op": "scrub",
+            "note": "entity:x",
+            "datoms": [
+              {
+                "e": "e",
+                "a": "a",
+                "v": "v",
+                "added": true
+              }
+            ]
+          },
+          "expect_envelope_error": "scrub operations"
         }
       ]
     }

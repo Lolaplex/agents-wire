@@ -10,7 +10,7 @@ Canonical behavior in this package is intentionally louder than `agents_sync.opd
 2. **`added` is strict bool.** Current `opdist` coerces with `bool(d["added"])`, so strings such as `"false"` become true. The spec raises `EnvelopeError`.
 3. **Nonempty HLCs are shape-checked at the envelope boundary.** Current `opdist` checks only `isinstance(hlc, str)` and lets store ingest produce `bad_hlc`. The spec refuses malformed nonempty HLCs before ingest. Empty string remains a legacy pre-v6 compatibility form unless `strict_hlc=True`.
 4. **Empty non-scrub datom operations are refused.** `ops_since` already suppresses local non-scrub txs with zero shippable datoms. Scrub envelopes are the sole defined empty-datom operation because the tombstone is the payload.
-5. **Scrub notes are parsed at the envelope boundary.** Malformed scrub notes are not valid v1 frames.
+5. **Scrub notes are parsed at the envelope boundary and scrub datoms must be empty.** Current store ingest ignores any datom rows carried on a first scrub delivery, which makes a nonempty payload meaningless but not loud. The spec refuses it.
 6. **The v1 local `agent` field is not on the wire.** `agents-store` `ops_since` exposes `agent`, and records writes pass it locally, but `pack_ops` drops it. The spec preserves that current wire fact; signer/author identity must be designed separately rather than pretending `agent` already replicates.
 
 These are validation divergences, not semantic ingest divergences. Valid current production traffic should still validate, except traffic already relying on truthy/falsy `added` coercion or unknown extension keys.

@@ -120,6 +120,8 @@ def validate_v1_envelope(value: Any, *, strict_hlc: bool = False) -> dict[str, A
             parse_scrub_note(note)
         except EnvelopeError as exc:
             raise _err("$.note", str(exc)) from exc
+        if datoms:
+            raise _err("$.datoms", "scrub operations carry their target in note and must have an empty datom array")
     elif not datoms:
         # Current stores do not emit empty non-scrub ops. Accepting them on
         # input would create cursor-advancing noise with no semantic payload.

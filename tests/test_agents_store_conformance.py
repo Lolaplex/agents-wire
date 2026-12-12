@@ -33,7 +33,7 @@ class AgentsStoreConformanceTests(unittest.TestCase):
             ingest,
             REPO / "vectors" / "ingest_conformance.json",
         )
-        self.assertEqual(stats, {"vectors": 7, "steps": 15})
+        self.assertEqual(stats, {"vectors": 7, "steps": 16})
 
 
 if __name__ == "__main__":
