@@ -17,6 +17,9 @@ from .canon import (  # noqa: E402
     strict_json_loads,
 )
 from .envelope import (  # noqa: E402
+    ack_permitted,
+    make_ack,
+    make_resync,
     parse_ack_json,
     parse_batch_json,
     parse_envelope_json,

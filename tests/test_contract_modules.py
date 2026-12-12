@@ -1,6 +1,6 @@
 import unittest
 
-from agents_oplog_spec.envelope import validate_ack, validate_batch, validate_resync
+from agents_oplog_spec.envelope import ack_permitted, make_ack, make_resync, validate_ack, validate_batch, validate_resync
 from agents_oplog_spec.errors import ActorError, EnvelopeError
 from agents_oplog_spec.hlc import (
     Hlc,
@@ -84,6 +84,11 @@ class FrameTests(unittest.TestCase):
         self.assertEqual(batch["batch_cursor"], 7)
         self.assertEqual(validate_ack({"ws": "ws1", "cursor": 7})["cursor"], 7)
         self.assertEqual(validate_resync({"user": "u1"}), {"user": "u1"})
+        self.assertEqual(make_ack("workspace", "ws1", 7, stats={"refused": 0, "errors": 0}), {"ws": "ws1", "cursor": 7})
+        self.assertFalse(ack_permitted({"refused": 1}))
+        with self.assertRaisesRegex(EnvelopeError, "ack withheld"):
+            make_ack("workspace", "ws1", 7, stats={"refused": 1})
+        self.assertEqual(make_resync("user", "u1"), {"user": "u1"})
         with self.assertRaises(EnvelopeError):
             validate_batch({"v": 1, "ws": "ws1", "user": "u", "batch_cursor": 7, "envelopes": []})
         with self.assertRaises(EnvelopeError):

@@ -297,6 +297,34 @@ def validate_resync(value: Any) -> dict[str, Any]:
     return {"ws": obj["ws"]} if has_ws else {"user": obj["user"]}
 
 
+def ack_permitted(stats: Mapping[str, Any]) -> bool:
+    """Whether a receive result permits acknowledgement of its batch cursor.
+
+    The contract is deliberately conservative: any refusal or error withholds
+    the ack. Redelivery is not a bug in that state; it is the recovery mechanism
+    that lets schema catch-up heal a formerly unknown attribute.
+    """
+    return not (int(stats.get("refused") or 0) or int(stats.get("errors") or 0))
+
+
+def make_ack(plane: str, scope: str, cursor: int, *, stats: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """Construct/validate an ack, refusing to emit one for a dirty batch."""
+    if stats is not None and not ack_permitted(stats):
+        raise EnvelopeError("ack withheld: batch had refusals or errors")
+    key = {"workspace": "ws", "user": "user"}.get(plane)
+    if key is None:
+        raise EnvelopeError("plane must be 'workspace' or 'user'")
+    return validate_ack({key: scope, "cursor": cursor})
+
+
+def make_resync(plane: str, scope: str) -> dict[str, Any]:
+    """Construct/validate a resync control payload."""
+    key = {"workspace": "ws", "user": "user"}.get(plane)
+    if key is None:
+        raise EnvelopeError("plane must be 'workspace' or 'user'")
+    return validate_resync({key: scope})
+
+
 def parse_envelope_json(data: str | bytes, **kwargs) -> dict[str, Any]:
     """Strict-JSON parse then validate one v1/v2 envelope."""
     return validate_envelope(strict_json_loads(data), **kwargs)
