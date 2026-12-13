@@ -3,6 +3,30 @@
   "spec_version": "0.1.0",
   "attrs": [
     {
+      "name": "artifact:deleted",
+      "value_type": "bool",
+      "cardinality": "one",
+      "syncable": true,
+      "plane": "workspace",
+      "write_class": "unspecified",
+      "size_limit": null,
+      "deprecated_in": null,
+      "doc": "seed extraction; write class requires integrator review",
+      "source": "klanker/src/klanker/store_domains.py ensure_domains data"
+    },
+    {
+      "name": "artifact:host",
+      "value_type": "text",
+      "cardinality": "one",
+      "syncable": true,
+      "plane": "workspace",
+      "write_class": "unspecified",
+      "size_limit": null,
+      "deprecated_in": null,
+      "doc": "seed extraction; write class requires integrator review",
+      "source": "klanker/src/klanker/store_domains.py ensure_domains data"
+    },
+    {
       "name": "artifact:id",
       "value_type": "text",
       "cardinality": "one",
@@ -509,6 +533,18 @@
     {
       "name": "msg:host",
       "value_type": "text",
+      "cardinality": "one",
+      "syncable": true,
+      "plane": "workspace",
+      "write_class": "unspecified",
+      "size_limit": null,
+      "deprecated_in": null,
+      "doc": "seed extraction; write class requires integrator review",
+      "source": "klanker/src/klanker/store_domains.py ensure_domains data"
+    },
+    {
+      "name": "msg:memory_context",
+      "value_type": "json",
       "cardinality": "one",
       "syncable": true,
       "plane": "workspace",
@@ -1085,6 +1121,18 @@
     {
       "name": "session:last_active",
       "value_type": "instant",
+      "cardinality": "one",
+      "syncable": true,
+      "plane": "workspace",
+      "write_class": "unspecified",
+      "size_limit": null,
+      "deprecated_in": null,
+      "doc": "seed extraction; write class requires integrator review",
+      "source": "klanker/src/klanker/store_domains.py ensure_domains data"
+    },
+    {
+      "name": "session:memory_context",
+      "value_type": "json",
       "cardinality": "one",
       "syncable": true,
       "plane": "workspace",

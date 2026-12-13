@@ -6,7 +6,7 @@
       "kind": "json",
       "input": {
         "z": 1,
-        "a": "é",
+        "a": "\u00e9",
         "aa": "\u0001",
         "n": [
           true,
@@ -20,9 +20,9 @@
           1e+20,
           1e+21
         ],
-        "é": 2
+        "\u00e9": 2
       },
-      "canonical_text": "{\"a\":\"é\",\"aa\":\"\\u0001\",\"n\":[true,null,-2,1,0.5,1e-7,0.000001,0.0000123,100000000000000000000,1e+21],\"z\":1,\"é\":2}",
+      "canonical_text": "{\"a\":\"\u00e9\",\"aa\":\"\\u0001\",\"n\":[true,null,-2,1,0.5,1e-7,0.000001,0.0000123,100000000000000000000,1e+21],\"z\":1,\"\u00e9\":2}",
       "sha256": "a1a395703cc1b6e7a04472c734a9dd915452aa851342ff0dc9948917b0d24334",
       "byte_length": 114
     },
@@ -58,12 +58,12 @@
           {
             "e": "e1",
             "a": "a",
-            "v": "é",
+            "v": "\u00e9",
             "added": true
           }
         ]
       },
-      "canonical_text": "{\"actor\":\"nodeA\",\"datoms\":[{\"a\":\"a\",\"added\":true,\"e\":\"e1\",\"v\":\"é\"},{\"a\":\"x\",\"added\":false,\"e\":\"e1\",\"v\":\"same\"},{\"a\":\"x\",\"added\":true,\"e\":\"e1\",\"v\":\"same\"},{\"a\":\"z\",\"added\":true,\"e\":\"e2\",\"v\":\"last\"}],\"hlc\":\"0000000017000.00042.nodeA\",\"note\":null,\"op\":\"assert\",\"seq\":7,\"v\":1}",
+      "canonical_text": "{\"actor\":\"nodeA\",\"datoms\":[{\"a\":\"a\",\"added\":true,\"e\":\"e1\",\"v\":\"\u00e9\"},{\"a\":\"x\",\"added\":false,\"e\":\"e1\",\"v\":\"same\"},{\"a\":\"x\",\"added\":true,\"e\":\"e1\",\"v\":\"same\"},{\"a\":\"z\",\"added\":true,\"e\":\"e2\",\"v\":\"last\"}],\"hlc\":\"0000000017000.00042.nodeA\",\"note\":null,\"op\":\"assert\",\"seq\":7,\"v\":1}",
       "sha256": "c53c3269f85d6e61b39cc694815c2e8428b7d3e562b7ad88f5bafa65450dc015",
       "byte_length": 273
     },
@@ -95,6 +95,120 @@
       "canonical_text": "{\"actor\":\"nodeA\",\"events\":[{\"event_id\":\"evt1\",\"metadata\":{\"a\":1,\"b\":2},\"origin_class\":\"first_party\",\"session\":\"s\",\"sync_scope\":\"workspace\",\"ts\":\"2024-01-01T00:00:00Z\",\"type\":\"message\"}],\"hlc\":\"0000000017000.00043.nodeA\",\"note\":\"n\",\"op\":\"events\",\"seq\":8,\"v\":2}",
       "sha256": "94a4157aec249f2e34dae422e1c6a0cf8e1c9402f3cb69aadcad2ba485d16d37",
       "byte_length": 259
+    },
+    {
+      "name": "signing-preimage-ws-v1",
+      "kind": "signing_preimage",
+      "scope": "ws:alpha",
+      "input": {
+        "v": 1,
+        "actor": "nodeA",
+        "seq": 7,
+        "hlc": "0000000017000.00042.nodeA",
+        "op": "assert",
+        "note": null,
+        "datoms": [
+          {
+            "e": "e1",
+            "a": "test:title",
+            "v": "hello",
+            "added": true
+          }
+        ]
+      },
+      "preimage_text": "agents-oplog-sig/1\nws:alpha\n{\"actor\":\"nodeA\",\"datoms\":[{\"a\":\"test:title\",\"added\":true,\"e\":\"e1\",\"v\":\"hello\"}],\"hlc\":\"0000000017000.00042.nodeA\",\"note\":null,\"op\":\"assert\",\"seq\":7,\"v\":1}",
+      "sha256": "7d3f1987bdf359d070b4e05109c18b59f826d94f5e0fc74c292fb9e092a6df22",
+      "byte_length": 183
+    },
+    {
+      "name": "signing-preimage-user-v1",
+      "kind": "signing_preimage",
+      "scope": "user:u_1",
+      "input": {
+        "v": 1,
+        "actor": "nodeB",
+        "seq": 3,
+        "hlc": "0000000018000.00001.nodeB",
+        "op": "assert",
+        "note": null,
+        "datoms": [
+          {
+            "e": "notif_pref:user_prefs",
+            "a": "notif_pref:updated_at",
+            "v": "456.0",
+            "added": true
+          }
+        ]
+      },
+      "preimage_text": "agents-oplog-sig/1\nuser:u_1\n{\"actor\":\"nodeB\",\"datoms\":[{\"a\":\"notif_pref:updated_at\",\"added\":true,\"e\":\"notif_pref:user_prefs\",\"v\":\"456.0\"}],\"hlc\":\"0000000018000.00001.nodeB\",\"note\":null,\"op\":\"assert\",\"seq\":3,\"v\":1}",
+      "sha256": "0095340a2dec0616445662a4e992e254068e12a53ed274a95281ce23dd3f16e0",
+      "byte_length": 213
+    },
+    {
+      "name": "signing-preimage-scrub-v1",
+      "kind": "signing_preimage",
+      "scope": "ws:alpha",
+      "input": {
+        "v": 1,
+        "actor": "nodeA",
+        "seq": 8,
+        "hlc": "0000000017000.00043.nodeA",
+        "op": "scrub",
+        "note": "attr-hmac:v1:cfg:key:19a02dae90a27791ff6512c4f08ceda1",
+        "datoms": []
+      },
+      "preimage_text": "agents-oplog-sig/1\nws:alpha\n{\"actor\":\"nodeA\",\"datoms\":[],\"hlc\":\"0000000017000.00043.nodeA\",\"note\":\"attr-hmac:v1:cfg:key:19a02dae90a27791ff6512c4f08ceda1\",\"op\":\"scrub\",\"seq\":8,\"v\":1}",
+      "sha256": "348182bc20fbec2debbdbee6ecf6e367cd4b1fdf6ab49310e6e213fd5e2419e7",
+      "byte_length": 181
+    },
+    {
+      "name": "signing-preimage-v2-events",
+      "kind": "signing_preimage",
+      "scope": "ws:alpha",
+      "input": {
+        "v": 2,
+        "actor": "nodeA",
+        "seq": 9,
+        "hlc": "0000000017000.00044.nodeA",
+        "op": "events",
+        "note": null,
+        "events": [
+          {
+            "session": "s1",
+            "type": "message",
+            "ts": "2026-11-22T10:00:00Z",
+            "sync_scope": "workspace",
+            "origin_class": "first_party",
+            "event_id": "ev-1",
+            "metadata": {
+              "role": "user"
+            }
+          }
+        ]
+      },
+      "preimage_text": "agents-oplog-sig/1\nws:alpha\n{\"actor\":\"nodeA\",\"events\":[{\"event_id\":\"ev-1\",\"metadata\":{\"role\":\"user\"},\"origin_class\":\"first_party\",\"session\":\"s1\",\"sync_scope\":\"workspace\",\"ts\":\"2026-11-22T10:00:00Z\",\"type\":\"message\"}],\"hlc\":\"0000000017000.00044.nodeA\",\"note\":null,\"op\":\"events\",\"seq\":9,\"v\":2}",
+      "sha256": "7a8c592af26a8182661c26de27dc159347ffbe94cfd5fabeef57924e6f5350d2",
+      "byte_length": 291
+    },
+    {
+      "name": "attr-hmac-v1-cfg-key",
+      "kind": "attr_hmac",
+      "attr": "cfg:key",
+      "value": "s3cret-value",
+      "key_hex": "0011223344556677889900112233445566778899001122334455667788990011",
+      "gen": 1,
+      "fingerprint": "19a02dae90a27791ff6512c4f08ceda1",
+      "note": "attr-hmac:v1:cfg:key:19a02dae90a27791ff6512c4f08ceda1"
+    },
+    {
+      "name": "attr-hmac-v2-user-plane",
+      "kind": "attr_hmac",
+      "attr": "msg:memory_context",
+      "value": "{\"uid\":\"u_1\"}",
+      "key_hex": "0011223344556677889900112233445566778899001122334455667788990011",
+      "gen": 2,
+      "fingerprint": "852527cfa6d6d250cfabfe52ef2be2e6",
+      "note": "attr-hmac:v2:msg:memory_context:852527cfa6d6d250cfabfe52ef2be2e6"
     }
   ]
 }

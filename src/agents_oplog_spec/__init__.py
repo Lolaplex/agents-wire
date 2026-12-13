@@ -58,10 +58,22 @@ from .ops import (  # noqa: E402
     DATOM_OPS,
     NEVER_SYNC_PREFIXES,
     TX_OPS,
+    encode_attr_hmac_scrub,
     encode_attr_scrub,
     encode_entity_scrub,
+    keyed_value_fingerprint,
     parse_scrub_note,
     value_fingerprint,
+)
+from .signing import (  # noqa: E402
+    AUTH_KEYS,
+    SIG_DOMAIN,
+    SIG_PROFILE,
+    SIG_VERSION,
+    attach_auth,
+    signing_preimage,
+    validate_auth,
+    validate_scope,
 )
 from .origin import (  # noqa: E402
     LOCAL_ACTOR_KINDS,

@@ -38,8 +38,8 @@ class ManifestExtractionTests(unittest.TestCase):
         }
         for name, spec in expected.items():
             self.assertEqual(actual.get(name), spec, name)
-        self.assertEqual(len(expected), 97)
-        self.assertEqual(len(actual), 113)  # 97 klanker attrs + 16 agents-store core attrs
+        self.assertEqual(len(expected), 101)
+        self.assertEqual(len(actual), 117)  # 101 klanker attrs + 16 agents-store core attrs
 
 
 if __name__ == "__main__":

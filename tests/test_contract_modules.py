@@ -11,8 +11,21 @@ from agents_oplog_spec.hlc import (
     parse_hlc,
 )
 from agents_oplog_spec.manifest import load_seed_manifest
-from agents_oplog_spec.ops import encode_attr_scrub, parse_scrub_note, value_fingerprint
-from agents_oplog_spec.origin import is_local_origin, local_origin_prefixes, parse_actor, should_suppress_echo
+from agents_oplog_spec.ops import (
+    encode_attr_hmac_scrub,
+    encode_attr_scrub,
+    keyed_value_fingerprint,
+    parse_scrub_note,
+    value_fingerprint,
+)
+from agents_oplog_spec.origin import (
+    LOCAL_ACTOR_KINDS,
+    RECOGNIZED_ACTOR_KINDS,
+    is_local_origin,
+    local_origin_prefixes,
+    parse_actor,
+    should_suppress_echo,
+)
 
 
 class HlcTests(unittest.TestCase):
@@ -72,6 +85,63 @@ class OriginAndOpsTests(unittest.TestCase):
         self.assertEqual(value_fingerprint("secret"), "2bb80d537b1d")
         self.assertEqual(parse_scrub_note("entity:1").kind, "entity")
 
+    def test_relay_is_a_sanctioned_local_actor_kind(self):
+        # klanker#327: relay@ storeproj lifecycle tombstones are local
+        # projections of their owning node and drain the local-origin lane.
+        self.assertIn("relay", LOCAL_ACTOR_KINDS)
+        self.assertEqual(RECOGNIZED_ACTOR_KINDS, LOCAL_ACTOR_KINDS)
+        self.assertIn("relay@node1:", local_origin_prefixes("node1"))
+        self.assertTrue(is_local_origin("relay@node1:ses_1", "node1"))
+        self.assertFalse(is_local_origin("relay@node2:ses_1", "node1"))
+
+    def test_keyed_attr_hmac_scrub_vocabulary(self):
+        key = bytes.fromhex("0011223344556677889900112233445566778899001122334455667788990011")
+        note = encode_attr_hmac_scrub("cfg:key", "secret-value", key)
+        self.assertTrue(note.startswith("attr-hmac:v1:cfg:key:"))
+        parsed = parse_scrub_note(note)
+        self.assertEqual(parsed.kind, "attr_hmac")
+        self.assertEqual(parsed.target, "cfg:key")
+        self.assertEqual(parsed.key_gen, 1)
+        self.assertEqual(len(parsed.value), 32)
+        # Keyed fingerprints are generation-independent in shape but the note
+        # carries the generation so receivers pick the right key version.
+        gen2 = parse_scrub_note(encode_attr_hmac_scrub("cfg:key", "secret-value", key, gen=2))
+        self.assertEqual(gen2.key_gen, 2)
+        self.assertEqual(gen2.value, parsed.value)
+        # Cross-attr domain separation: identical value, different attr.
+        self.assertNotEqual(
+            keyed_value_fingerprint("cfg:key", "x", key),
+            keyed_value_fingerprint("cfg:other", "x", key),
+        )
+        # Key separation: identical attr+value, different key.
+        self.assertNotEqual(
+            keyed_value_fingerprint("cfg:key", "x", key),
+            keyed_value_fingerprint("cfg:key", "x", b"z" * 16),
+        )
+        for bad_note in ("attr-hmac:v0:cfg:key:" + "a" * 32,
+                         "attr-hmac:v-1:cfg:key:" + "a" * 32,
+                         "attr-hmac:vx:cfg:key:" + "a" * 32,
+                         "attr-hmac:v1:cfg:key:" + "a" * 31,
+                         "attr-hmac:v1:cfg:key:" + "A" * 32,
+                         "attr-hmac:v1::" + "a" * 32,
+                         "attr-hmac:v1:cfg:key"):
+            with self.subTest(note=bad_note):
+                with self.assertRaises(EnvelopeError):
+                    parse_scrub_note(bad_note)
+        with self.assertRaises(EnvelopeError):
+            encode_attr_hmac_scrub("cfg:key", "x", key, gen=0)
+        with self.assertRaises(EnvelopeError):
+            encode_attr_hmac_scrub("cfg:key", "x", key, gen=True)
+        with self.assertRaises(EnvelopeError):
+            keyed_value_fingerprint("cfg:key", "x", b"short")
+        with self.assertRaises(EnvelopeError):
+            keyed_value_fingerprint("", "x", key)
+        # Existing vocabulary is unchanged.
+        self.assertEqual(parse_scrub_note("attr:test:title").kind, "attr_spec")
+        self.assertEqual(parse_scrub_note("attr-hash:test:title:2bb80d537b1d").kind, "attr_hash")
+        self.assertEqual(parse_scrub_note("entity:1").kind, "entity")
+        self.assertIsNone(parse_scrub_note("entity:1").key_gen)
+
 
 class FrameTests(unittest.TestCase):
     def test_batch_ack_resync_validation(self):
@@ -99,7 +169,7 @@ class ManifestTests(unittest.TestCase):
     def test_seed_manifest_valid_and_nonempty(self):
         doc = load_seed_manifest()
         self.assertEqual(doc["manifest"], "agents-oplog-attrs")
-        self.assertEqual(len(doc["attrs"]), 113)
+        self.assertEqual(len(doc["attrs"]), 117)
         names = {row["name"] for row in doc["attrs"]}
         self.assertIn("msg:session", names)
         self.assertIn("state:value", names)

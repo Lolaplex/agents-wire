@@ -8,10 +8,11 @@ envelope carries these fields as ``actor`` and ``seq``. The actor is either:
 * a classified projection actor ``kind@node:rest``.
 
 Classified local actor kinds are ``proj``, ``import``, ``bind``, ``notif``,
-``map``, ``board``, and ``state``. ``relay`` is a recognized non-local class
-because deployed relay code mints it, but it is deliberately absent from
-``LOCAL_ACTOR_KINDS``: relay actors do not drain through the local-origin
-projection lane unless a deployment explicitly configures that prefix.
+``map``, ``board``, ``state``, and ``relay``. ``relay`` joined the local
+kinds with klanker#327 (klanker commit ``ca3ff9d``): relay's storeproj lane
+mints ``relay@<node>:<session>`` session/persona lifecycle tombstones and
+those writes are local projections of the node that owns them, so they
+drain through the same local-origin lane as every other projection class.
 
 Echo suppression is transport policy, not semantic dedupe. The durable
 semantic dedupe key remains the origin pair. The helpers here only decide
@@ -25,8 +26,8 @@ from typing import Iterable, Tuple
 
 from .errors import ActorError
 
-LOCAL_ACTOR_KINDS = ("proj", "import", "bind", "notif", "map", "board", "state")
-RECOGNIZED_ACTOR_KINDS = LOCAL_ACTOR_KINDS + ("relay",)
+LOCAL_ACTOR_KINDS = ("proj", "import", "bind", "notif", "map", "board", "state", "relay")
+RECOGNIZED_ACTOR_KINDS = LOCAL_ACTOR_KINDS
 
 # Plane-specific signer identity contract for the future signed-frame layer.
 # These are normative labels only: this package does not implement keys or

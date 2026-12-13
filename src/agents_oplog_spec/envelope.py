@@ -22,8 +22,8 @@ ENVELOPE_VERSION = 1
 EVENTS_ENVELOPE_VERSION = 2
 BATCH_VERSION = 1
 
-V1_KEYS = {"v", "actor", "seq", "hlc", "op", "note", "datoms"}
-V2_KEYS = {"v", "actor", "seq", "hlc", "op", "note", "events"}
+V1_KEYS = {"v", "actor", "seq", "hlc", "op", "note", "datoms", "auth"}
+V2_KEYS = {"v", "actor", "seq", "hlc", "op", "note", "events", "auth"}
 BATCH_KEYS = {"v", "ws", "user", "batch_cursor", "envelopes"}
 ACK_KEYS = {"ws", "user", "cursor", "kind"}
 RESYNC_KEYS = {"ws", "user"}
@@ -88,6 +88,19 @@ def parse_datom(value: Any, path: str = "$.datoms[i]") -> dict[str, Any]:
     return dict(obj)
 
 
+def _optional_auth(obj: Mapping[str, Any]) -> dict[str, Any] | None:
+    """Validate the optional signature object or return None when absent.
+
+    Imported lazily: ``signing`` depends on this module for envelope
+    validation, so the dependency direction must stay one-way at module load.
+    """
+    if "auth" not in obj:
+        return None
+    from .signing import validate_auth
+
+    return validate_auth(obj["auth"], "$.auth")
+
+
 def validate_v1_envelope(value: Any, *, strict_hlc: bool = False) -> dict[str, Any]:
     """Validate a v1 datom operation envelope.
 
@@ -127,7 +140,7 @@ def validate_v1_envelope(value: Any, *, strict_hlc: bool = False) -> dict[str, A
         # Current stores do not emit empty non-scrub ops. Accepting them on
         # input would create cursor-advancing noise with no semantic payload.
         raise _err("$.datoms", "non-scrub operations must carry at least one datom")
-    return {
+    out = {
         "v": 1,
         "actor": actor,
         "seq": seq,
@@ -136,6 +149,10 @@ def validate_v1_envelope(value: Any, *, strict_hlc: bool = False) -> dict[str, A
         "note": note,
         "datoms": datoms,
     }
+    auth = _optional_auth(obj)
+    if auth is not None:
+        out["auth"] = auth
+    return out
 
 
 def validate_event(value: Any, path: str = "$.events[i]") -> dict[str, Any]:
@@ -174,7 +191,7 @@ def validate_v2_envelope(value: Any, *, strict_hlc: bool = False) -> dict[str, A
     if not isinstance(rows, list):
         raise _err("$.events", "must be an array")
     events = [validate_event(row, f"$.events[{i}]") for i, row in enumerate(rows)]
-    return {
+    out = {
         "v": 2,
         "actor": actor,
         "seq": seq,
@@ -183,6 +200,10 @@ def validate_v2_envelope(value: Any, *, strict_hlc: bool = False) -> dict[str, A
         "note": note,
         "events": events,
     }
+    auth = _optional_auth(obj)
+    if auth is not None:
+        out["auth"] = auth
+    return out
 
 
 def validate_envelope(value: Any, **kwargs) -> dict[str, Any]:

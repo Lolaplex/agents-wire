@@ -20,8 +20,9 @@ class CanonicalGoldenTests(unittest.TestCase):
     def test_golden_vectors_exact_bytes_and_hashes(self):
         data = json.loads((ROOT / "vectors" / "canonical_golden.json").read_text(encoding="utf-8"))
         self.assertEqual(data["profile"], "oplog-canonical-json/1")
-        self.assertEqual(len(data["vectors"]), 3)
-        for vector in data["vectors"]:
+        canonical = [v for v in data["vectors"] if v["kind"] in ("json", "envelope")]
+        self.assertEqual(len(canonical), 3)
+        for vector in canonical:
             with self.subTest(vector=vector["name"]):
                 if vector["kind"] == "envelope":
                     actual = canonical_envelope_bytes(vector["input"])
