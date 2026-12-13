@@ -3,7 +3,7 @@ import json
 import unittest
 from pathlib import Path
 
-from agents_oplog_spec import (
+from agents_wire import (
     canonical_envelope_bytes,
     canonical_json_bytes,
     parse_envelope_json,
@@ -11,7 +11,7 @@ from agents_oplog_spec import (
     validate_v1_envelope,
     validate_v2_envelope,
 )
-from agents_oplog_spec.errors import CanonicalizationError, EnvelopeError
+from agents_wire.errors import CanonicalizationError, EnvelopeError
 
 ROOT = Path(__file__).resolve().parents[1]
 

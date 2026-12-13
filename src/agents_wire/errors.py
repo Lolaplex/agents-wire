@@ -2,25 +2,28 @@
 from __future__ import annotations
 
 
-class OplogSpecError(ValueError):
-    """Base class for op-log contract violations."""
+class WireError(ValueError):
+    """Base class for wire contract violations."""
 
 
-class EnvelopeError(OplogSpecError):
+OplogSpecError = WireError
+
+
+class EnvelopeError(WireError):
     """A wire envelope or frame violates the contract."""
 
 
-class CanonicalizationError(OplogSpecError):
+class CanonicalizationError(WireError):
     """A value cannot be represented in the canonical signing profile."""
 
 
-class HlcError(OplogSpecError):
+class HlcError(WireError):
     """An HLC value violates the ordering-key contract."""
 
 
-class ActorError(OplogSpecError):
+class ActorError(WireError):
     """An origin actor violates the actor grammar."""
 
 
-class ManifestError(OplogSpecError):
+class ManifestError(WireError):
     """A synced-attribute manifest violates its schema."""

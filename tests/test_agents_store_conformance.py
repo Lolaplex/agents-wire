@@ -22,7 +22,7 @@ except Exception as exc:  # pragma: no cover - environment failure path
 else:
     IMPORT_ERROR = None
 
-from agents_oplog_spec.conformance import run_vector_file
+from agents_wire.conformance import run_vector_file
 
 
 @unittest.skipIf(connect is None, "sibling agents-store checkout unavailable")

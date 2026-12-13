@@ -6,6 +6,12 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-14
+
+### Changed
+
+- Renamed repository and Python package from `agents-oplog-spec` (`agents_oplog_spec`) to `agents-wire` (`agents_wire`) to match the Lolaplex `agents-<noun>` suite naming convention and cover future signed wire protocols (D5 grants, snapshots). Exported `WireError` with `OplogSpecError` alias.
+
 ### Added
 
 - CI workflow with fast `dev` checks, full release-matrix validation for PRs targeting `main`, and root `AGENTS.md` documenting the contract scope, versioning rules, and verification commands.

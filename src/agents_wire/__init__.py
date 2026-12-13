@@ -38,6 +38,7 @@ from .errors import (  # noqa: E402
     HlcError,
     ManifestError,
     OplogSpecError,
+    WireError,
 )
 from .hlc import (  # noqa: E402
     HLC_GLOB,

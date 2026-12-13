@@ -1,8 +1,8 @@
 import unittest
 
-from agents_oplog_spec.envelope import ack_permitted, make_ack, make_resync, validate_ack, validate_batch, validate_resync
-from agents_oplog_spec.errors import ActorError, EnvelopeError
-from agents_oplog_spec.hlc import (
+from agents_wire.envelope import ack_permitted, make_ack, make_resync, validate_ack, validate_batch, validate_resync
+from agents_wire.errors import ActorError, EnvelopeError
+from agents_wire.hlc import (
     Hlc,
     format_hlc,
     fresh_ord_from_max,
@@ -10,15 +10,15 @@ from agents_oplog_spec.hlc import (
     normalize_node_id,
     parse_hlc,
 )
-from agents_oplog_spec.manifest import load_seed_manifest
-from agents_oplog_spec.ops import (
+from agents_wire.manifest import load_seed_manifest
+from agents_wire.ops import (
     encode_attr_hmac_scrub,
     encode_attr_scrub,
     keyed_value_fingerprint,
     parse_scrub_note,
     value_fingerprint,
 )
-from agents_oplog_spec.origin import (
+from agents_wire.origin import (
     LOCAL_ACTOR_KINDS,
     RECOGNIZED_ACTOR_KINDS,
     is_local_origin,
