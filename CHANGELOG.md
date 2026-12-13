@@ -8,6 +8,8 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ### Added
 
+- Signed-envelope contract profile `oplog-sig-ed25519/1` (`signing.py`): exact-key `auth` object validation (`did:key:z` signer, 64-byte unpadded-base64url Ed25519 signature), `ws:`/`user:` scope grammar, domain-separated signing preimage over the canonical core bytes (auth never enters the preimage), and `attach_auth`; v1/v2 envelope validators accept the optional `auth` key strictly while remaining backwards-compatible with unsigned envelopes. Golden preimage vectors cover ws v1, user v1, scrub v1, and v2 events.
+- Keyed scrub note vocabulary `attr-hmac:v<gen>:<attr>:<hex32>` preparing klanker#316: `keyed_value_fingerprint` (HMAC-SHA256[:32 hex] with cross-attr domain separation), `encode_attr_hmac_scrub`, `parse_scrub_note` returning `ScrubTarget(kind="attr_hmac", key_gen=gen)`; unkeyed `attr-hash`/`attr`/`entity` parsing unchanged.
 - Initial versioned op-log contract package skeleton.
 - v1 datom op, v2 typed-events, batch, ack, and resync validators.
 - Canonical UTF-8 JSON serialization, canonical datom ordering, and golden byte/hash vectors.
@@ -16,3 +18,8 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 - Tx op vocabulary and scrub target note parsers/encoders.
 - Synced-attribute manifest schema and seed manifest data extracted from klanker plus agents-store core attrs.
 - Machine-readable conformance vectors and an executable vector runner, including optional validation against real `agents-store` ingest.
+
+### Changed
+
+- `LOCAL_ACTOR_KINDS` now includes `relay` and `RECOGNIZED_ACTOR_KINDS` is exactly the local tuple, matching the landed klanker#327 fix (klanker commit `ca3ff9d`): relay storeproj lifecycle tombstones are local projections of their owning node.
+- `data/seed_manifest.json` resynchronized with the klanker checkout: added `artifact:host`, `artifact:deleted` (klanker#293), `msg:memory_context`, and `session:memory_context` (klanker#320) — 101 klanker attrs, 117 total.

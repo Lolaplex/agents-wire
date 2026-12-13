@@ -27,9 +27,11 @@ There are three copies/behaviors:
 
 One edge tightening: SQLite `HLC_GLOB` fixes the numeric widths but cannot fully validate the node alphabet. The spec helper scans descending `HLC_GLOB` candidates and uses the first strict `is_hlc` row. This preserves klanker's documented invariant even if a pathological high-sorting key matches the loose glob; the store itself should never mint such keys.
 
-## Origin/actor grammar divergence
+## Origin/actor grammar divergence — resolved (klanker#327)
 
-Klanker defines local projection classes `proj/import/bind/notif/map/board/state` and exact per-node echo prefixes. Relay copies the helper functions but also mints `relay@<node>:<session>` tombstones while documenting that `relay@` does **not** drain through the `proj` local-origin lane. The spec therefore recognizes `relay` as a deployed class but deliberately excludes it from `LOCAL_ACTOR_KINDS`; adoption must either migrate those writes to a `proj@` identity where appropriate or explicitly configure relay-local prefixes. Silent inclusion would change replication topology.
+Klanker defines local projection classes `proj/import/bind/notif/map/board/state` and exact per-node echo prefixes. Relay copies the helper functions and mints `relay@<node>:<session>` storeproj lifecycle tombstones. Initially the spec recognized `relay` as a deployed class but excluded it from `LOCAL_ACTOR_KINDS` because relay documented that those writes did not drain through the local-origin lane.
+
+klanker#327 (klanker commit `ca3ff9d`) resolved the question at the source: `relay@` writes are local projections of the node that owns them, exactly like `proj@`, so `relay` is now a sanctioned member of `LOCAL_ACTOR_KINDS` and `RECOGNIZED_ACTOR_KINDS` is exactly the local tuple. Peers that still run pre-#327 copies drain relay tombstones through the same lane either way because echo suppression keys on exact per-node prefixes; the semantic change is only that a node no longer re-ships its own relay projections back into fan-out as foreign.
 
 The durable dedupe identity is exactly `(origin_actor, origin_seq)`; `BoundedSeen` and echo filters are volatile transport optimizations, not semantic identity.
 
@@ -38,6 +40,20 @@ The durable dedupe identity is exactly `(origin_actor, origin_seq)`; `BoundedSee
 No consuming repo previously had a canonical byte contract. The spec introduces `oplog-canonical-json/1`; there is therefore no implementation divergence to reconcile, but there is a compatibility caution: ordinary `json.dumps` output is not acceptable as a signing profile because key order, whitespace, Unicode escaping, and number rendering are not pinned to this exact byte profile.
 
 Canonical v1 signing bytes sort datom rows by `(e,a,v,added)` but do **not** collapse rows. Collapse depends on store semantics and, for cardinality collapse, on attr registry state; a registry-neutral serialization layer must not pretend it can fully semantic-normalize an op.
+
+## Signed-envelope profile `oplog-sig-ed25519/1`
+
+The signing contract is now pinned in `signing.py`:
+
+* `auth` is an optional exact-key object `{"v": 1, "signer": "did:key:z…", "sig": <86-char unpadded base64url Ed25519 signature>}`. Validators reject `auth: null`, missing keys, unknown keys, non-`did:key` signers, and wrong-length signatures at the envelope boundary. Unsigned v1/v2 envelopes remain valid — `auth` is additive and the required core key set is unchanged.
+* The preimage is `<SIG_DOMAIN>
+<scope>
+` + `canonical_envelope_bytes(core)`, where scope is `ws:<id>` or `user:<id>` (`[A-Za-z0-9._-]{1,128}`). Canonical bytes cover exactly the 7 core contract keys, never `auth`; attaching or stripping a signature therefore never changes the preimage, so verification cannot be confused by signature-in-signature nesting.
+* This package is stdlib-only and implements no Ed25519 cryptography. Key management and verification live in `agents-keys`; what is pinned here is the byte-exact contract every signer/verifier must reproduce.
+
+## Keyed scrub note vocabulary `attr-hmac:v<gen>:`
+
+Preparing klanker#316: value-scoped scrub tombstones can now be keyed — `attr-hmac:v<gen>:<attr>:<hmac-sha256 hex[:32]>` where the fingerprint is `HMAC_SHA256(key_gen_key, attr\x00value)[:32 hex]`. The attr name is inside the keyed input for cross-attr domain separation, `<gen>` is a positive integer key generation so receivers select the correct key version, and plaintext values never ride the envelope. The unkeyed `attr-hash:` form (sha256[:12], no key) remains valid for backwards compatibility; new redaction work should prefer the keyed form because an unkeyed sha256 of a low-entropy value is dictionary-attackable by any peer.
 
 ## Ack/resync semantics
 
