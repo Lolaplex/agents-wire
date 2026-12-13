@@ -3,7 +3,7 @@ import ast
 import unittest
 from pathlib import Path
 
-from agents_oplog_spec.manifest import load_seed_manifest
+from agents_wire.manifest import load_seed_manifest
 
 REPO = Path(__file__).resolve().parents[1]
 KLANKER_SRC = REPO.parent / "klanker" / "src" / "klanker"

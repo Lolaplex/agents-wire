@@ -63,7 +63,7 @@ Current resync resets the peer cursor to zero. The research correctly notes this
 
 ## Synced attr manifest
 
-`ensure_domains` data is extracted as data in `src/agents_oplog_spec/data/seed_manifest.json`, plus core attrs from `agents-store/src/agents_store/seed.sql`. Write classes in this seed are conservative initial labels (`unspecified` wherever authority was not already obvious) and require integrator review; they are schema metadata, not implemented authorization.
+`ensure_domains` data is extracted as data in `src/agents_wire/data/seed_manifest.json`, plus core attrs from `agents-store/src/agents_store/seed.sql`. Write classes in this seed are conservative initial labels (`unspecified` wherever authority was not already obvious) and require integrator review; they are schema metadata, not implemented authorization.
 
 ## Adoption notes for the integration wave
 

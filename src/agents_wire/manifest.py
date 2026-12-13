@@ -115,7 +115,7 @@ def load_manifest(path: str | Path) -> dict[str, Any]:
 
 def load_seed_manifest() -> dict[str, Any]:
     """Load the package-seeded extraction of core + klanker attrs."""
-    text = resources.files("agents_oplog_spec").joinpath("data/seed_manifest.json").read_text(encoding="utf-8")
+    text = resources.files("agents_wire").joinpath("data/seed_manifest.json").read_text(encoding="utf-8")
     return validate_manifest(json.loads(text))
 
 

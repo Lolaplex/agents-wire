@@ -1,4 +1,4 @@
-# AGENTS.md — agents-oplog-spec
+# AGENTS.md — agents-wire
 
 Versioned wire contract for the Lolaplex op log. Pure Python standard library, zero runtime dependencies. Consumed by `agents-store`, `agents-sync`, `agents-relay`, and `klanker`.
 

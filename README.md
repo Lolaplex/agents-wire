@@ -1,6 +1,6 @@
-# agents-oplog-spec
+# agents-wire
 
-`agents-oplog-spec` is the narrow, versioned contract seam for the Lolaplex op log. It is pure Python/stdlib and intentionally contains **no SQLite implementation, no transport client/server, no projections, and no UI**.
+`agents-wire` is the narrow, versioned contract seam for the Lolaplex op log. It is pure Python/stdlib and intentionally contains **no SQLite implementation, no transport client/server, no projections, and no UI**.
 
 The package makes explicit the wire rules that `agents-sync`, `agents-store`, `klanker`, and `agents-relay` previously encoded separately:
 

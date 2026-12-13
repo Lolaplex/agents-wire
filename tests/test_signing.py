@@ -4,15 +4,15 @@ import json
 import unittest
 from pathlib import Path
 
-from agents_oplog_spec import (
+from agents_wire import (
     canonical_envelope_bytes,
     validate_batch,
     validate_envelope,
     validate_v1_envelope,
     validate_v2_envelope,
 )
-from agents_oplog_spec.errors import EnvelopeError
-from agents_oplog_spec.signing import (
+from agents_wire.errors import EnvelopeError
+from agents_wire.signing import (
     SIG_DOMAIN,
     SIG_PROFILE,
     SIG_VERSION,
@@ -79,7 +79,7 @@ class GoldenSigningVectorTests(unittest.TestCase):
         data = json.loads((ROOT / "vectors" / "canonical_golden.json").read_text(encoding="utf-8"))
         rows = [v for v in data["vectors"] if v["kind"] == "attr_hmac"]
         self.assertEqual(len(rows), 2)
-        from agents_oplog_spec.ops import encode_attr_hmac_scrub, keyed_value_fingerprint, parse_scrub_note
+        from agents_wire.ops import encode_attr_hmac_scrub, keyed_value_fingerprint, parse_scrub_note
 
         for vector in rows:
             with self.subTest(vector=vector["name"]):
