@@ -8,6 +8,7 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ### Added
 
+- Seed manifest resynced to klanker dev: 11 new attrs (7 `sched_run:*` execution-control for klanker#317 one-shot firing results, 4 `signer_rev:*` owner-lifecycle for klanker#332 DID-D4 revocation) — 128 attrs total; extraction test now covers `SCHED_RUN_ATTRS`/`SIGNER_REV_ATTRS`.
 - Signed-envelope contract profile `oplog-sig-ed25519/1` (`signing.py`): exact-key `auth` object validation (`did:key:z` signer, 64-byte unpadded-base64url Ed25519 signature), `ws:`/`user:` scope grammar, domain-separated signing preimage over the canonical core bytes (auth never enters the preimage), and `attach_auth`; v1/v2 envelope validators accept the optional `auth` key strictly while remaining backwards-compatible with unsigned envelopes. Golden preimage vectors cover ws v1, user v1, scrub v1, and v2 events.
 - Keyed scrub note vocabulary `attr-hmac:v<gen>:<attr>:<hex32>` preparing klanker#316: `keyed_value_fingerprint` (HMAC-SHA256[:32 hex] with cross-attr domain separation), `encode_attr_hmac_scrub`, `parse_scrub_note` returning `ScrubTarget(kind="attr_hmac", key_gen=gen)`; unkeyed `attr-hash`/`attr`/`entity` parsing unchanged.
 - Initial versioned op-log contract package skeleton.
