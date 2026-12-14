@@ -123,6 +123,66 @@
       "source": "agents-store/src/agents_store/seed.sql"
     },
     {
+      "name": "fleet_key:active",
+      "value_type": "bool",
+      "cardinality": "one",
+      "syncable": true,
+      "plane": "workspace",
+      "write_class": "owner-lifecycle",
+      "size_limit": null,
+      "deprecated_in": null,
+      "doc": "DID trust distribution / user-plane signer pin (klanker#339/#340)",
+      "source": "klanker/src/klanker/store_domains.py ensure_domains data"
+    },
+    {
+      "name": "fleet_key:device_id",
+      "value_type": "text",
+      "cardinality": "one",
+      "syncable": true,
+      "plane": "workspace",
+      "write_class": "owner-lifecycle",
+      "size_limit": null,
+      "deprecated_in": null,
+      "doc": "DID trust distribution / user-plane signer pin (klanker#339/#340)",
+      "source": "klanker/src/klanker/store_domains.py ensure_domains data"
+    },
+    {
+      "name": "fleet_key:did",
+      "value_type": "text",
+      "cardinality": "one",
+      "syncable": true,
+      "plane": "workspace",
+      "write_class": "owner-lifecycle",
+      "size_limit": null,
+      "deprecated_in": null,
+      "doc": "DID trust distribution / user-plane signer pin (klanker#339/#340)",
+      "source": "klanker/src/klanker/store_domains.py ensure_domains data"
+    },
+    {
+      "name": "fleet_key:host_id",
+      "value_type": "text",
+      "cardinality": "one",
+      "syncable": true,
+      "plane": "workspace",
+      "write_class": "owner-lifecycle",
+      "size_limit": null,
+      "deprecated_in": null,
+      "doc": "DID trust distribution / user-plane signer pin (klanker#339/#340)",
+      "source": "klanker/src/klanker/store_domains.py ensure_domains data"
+    },
+    {
+      "name": "fleet_key:role",
+      "value_type": "text",
+      "cardinality": "one",
+      "syncable": true,
+      "plane": "workspace",
+      "write_class": "owner-lifecycle",
+      "size_limit": null,
+      "deprecated_in": null,
+      "doc": "DID trust distribution / user-plane signer pin (klanker#339/#340)",
+      "source": "klanker/src/klanker/store_domains.py ensure_domains data"
+    },
+    {
       "name": "frame:first_ts",
       "value_type": "instant",
       "cardinality": "one",
@@ -1524,6 +1584,30 @@
       "size_limit": null,
       "deprecated_in": null,
       "doc": "seed extraction; write class requires integrator review",
+      "source": "klanker/src/klanker/store_domains.py ensure_domains data"
+    },
+    {
+      "name": "user_key:did",
+      "value_type": "text",
+      "cardinality": "one",
+      "syncable": true,
+      "plane": "user",
+      "write_class": "user-private",
+      "size_limit": null,
+      "deprecated_in": null,
+      "doc": "DID trust distribution / user-plane signer pin (klanker#339/#340)",
+      "source": "klanker/src/klanker/store_domains.py ensure_domains data"
+    },
+    {
+      "name": "user_key:uid",
+      "value_type": "text",
+      "cardinality": "one",
+      "syncable": true,
+      "plane": "user",
+      "write_class": "user-private",
+      "size_limit": null,
+      "deprecated_in": null,
+      "doc": "DID trust distribution / user-plane signer pin (klanker#339/#340)",
       "source": "klanker/src/klanker/store_domains.py ensure_domains data"
     },
     {
