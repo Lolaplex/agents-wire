@@ -1,6 +1,6 @@
 {
   "manifest": "agents-oplog-attrs",
-  "spec_version": "0.1.0",
+  "spec_version": "0.2.0",
   "attrs": [
     {
       "name": "artifact:deleted",
@@ -832,6 +832,18 @@
     },
     {
       "name": "notif:resolved_at",
+      "value_type": "text",
+      "cardinality": "one",
+      "syncable": true,
+      "plane": "workspace",
+      "write_class": "unspecified",
+      "size_limit": null,
+      "deprecated_in": null,
+      "doc": "seed extraction; write class requires integrator review",
+      "source": "klanker/src/klanker/store_domains.py ensure_domains data"
+    },
+    {
+      "name": "notif:scope",
       "value_type": "text",
       "cardinality": "one",
       "syncable": true,

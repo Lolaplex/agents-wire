@@ -27,3 +27,19 @@ class ActorError(WireError):
 
 class ManifestError(WireError):
     """A synced-attribute manifest violates its schema."""
+
+
+class GrantError(WireError):
+    """A signed workspace grant violates its wire or trust contract."""
+
+
+class DispatchError(WireError):
+    """A signed remote dispatch envelope violates its wire or trust contract."""
+
+
+class SnapshotError(WireError):
+    """A signed snapshot envelope violates its wire or trust contract."""
+
+
+class CryptoError(WireError):
+    """E2E key wrapping or op payload encryption fails closed."""

@@ -1,7 +1,7 @@
-"""Versioned Lolaplex op-log wire contract (stdlib only)."""
+"""Versioned Lolaplex op-log wire contract."""
 from __future__ import annotations
 
-SPEC_VERSION = "0.1.0"
+SPEC_VERSION = "0.2.0"
 WIRE_DATOM_ENVELOPE_VERSION = 1
 WIRE_EVENTS_ENVELOPE_VERSION = 2
 WIRE_BATCH_VERSION = 1
@@ -15,6 +15,17 @@ from .canon import (  # noqa: E402
     canonicalize_v1_envelope,
     canonicalize_v2_envelope,
     strict_json_loads,
+)
+from .crypto import (  # noqa: E402
+    KEYWRAP_SCHEMA,
+    OP_E2E_SCHEMA,
+    decrypt_op_payload,
+    ed25519_pub_to_x25519,
+    ed25519_seed_to_x25519,
+    encrypt_op_payload,
+    generate_plane_key,
+    unwrap_plane_key,
+    wrap_plane_key,
 )
 from .envelope import (  # noqa: E402
     ack_permitted,
@@ -34,11 +45,28 @@ from .envelope import (  # noqa: E402
 from .errors import (  # noqa: E402
     ActorError,
     CanonicalizationError,
+    CryptoError,
+    DispatchError,
     EnvelopeError,
+    GrantError,
     HlcError,
     ManifestError,
     OplogSpecError,
+    SnapshotError,
     WireError,
+)
+from .grants import (  # noqa: E402
+    DISPATCH_ACTIONS,
+    DISPATCH_DOMAIN,
+    DISPATCH_SCHEMA,
+    GRANT_DOMAIN,
+    GRANT_ROLES,
+    GRANT_SCHEMA,
+    payload_digest,
+    sign_dispatch,
+    sign_ws_grant,
+    verify_dispatch,
+    verify_ws_grant,
 )
 from .hlc import (  # noqa: E402
     HLC_GLOB,
@@ -65,6 +93,13 @@ from .ops import (  # noqa: E402
     keyed_value_fingerprint,
     parse_scrub_note,
     value_fingerprint,
+)
+from .snapshot import (  # noqa: E402
+    SNAPSHOT_DOMAIN,
+    SNAPSHOT_SCHEMA,
+    build_snapshot_envelope,
+    compute_datoms_digest,
+    verify_snapshot,
 )
 from .signing import (  # noqa: E402
     AUTH_KEYS,

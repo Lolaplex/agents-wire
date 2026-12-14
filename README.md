@@ -1,6 +1,6 @@
 # agents-wire
 
-`agents-wire` is the narrow, versioned contract seam for the Lolaplex op log. It is pure Python/stdlib and intentionally contains **no SQLite implementation, no transport client/server, no projections, and no UI**.
+`agents-wire` is the narrow, versioned contract seam for the Lolaplex op log. It is pure Python with one runtime dependency (`cryptography` for signature verification and E2E primitives) and intentionally contains **no SQLite implementation, no transport client/server, no projections, and no UI**.
 
 The package makes explicit the wire rules that `agents-sync`, `agents-store`, `klanker`, and `agents-relay` previously encoded separately:
 
@@ -12,6 +12,8 @@ The package makes explicit the wire rules that `agents-sync`, `agents-store`, `k
 - origin/actor grammar and echo-suppression predicates;
 - tx op and scrub-note vocabulary;
 - synced-attribute manifest validation;
+- signed workspace-grant, remote-dispatch, and snapshot/floor profiles;
+- Ed25519/X25519 conversion, plane-key wrapping, and op payload E2E encryption profiles;
 - machine-readable conformance/golden vectors.
 
 ## Spec and envelope versioning
