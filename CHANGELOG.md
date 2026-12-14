@@ -6,9 +6,19 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-14
+
 ### Added
 
-- Seed manifest resynced to klanker dev (`klanker#339`/`#340`): 7 new attrs (5 `fleet_key:*` owner-lifecycle for hub-published fleet pubkey directory, 2 `user_key:*` user-private for user-plane signer pinning) — 135 attrs total.
+- Signed workspace grant profile `ws-grant-ed25519/1`: owner-issued DID grants with wildcard or subject binding, role, expiry, unique `jti`, optional `min_ord`, and fail-closed verification for schema, time skew, workspace, subject, issuer trust, revocation, role, and Ed25519 signature (`klanker#246`/`#333`).
+- Signed remote dispatch profile `dispatch-ed25519/1`: turn/query/lease envelopes binding caller DID, target device, workspace, session, action, expiry, replay nonce, and canonical payload SHA-256 (`klanker#247`).
+- Signed snapshot/floor profile `snapshot-ed25519/1`: deterministic canonical datom state digest plus signed plane, plane id, floor/head ordinals, count, origin host, and signer DID (`klanker#344`).
+- End-to-end op-log encryption helpers: pure-Python Edwards25519-to-X25519 conversion with invalid/identity/low-order point refusal, per-recipient plane-key wrapping (`e2e-keywrap/1`, ephemeral X25519 + HKDF-SHA256 + AES-256-GCM), and plane/ordinal/signer/key-generation-bound op payload encryption (`e2e-op/1`) (`klanker#250`).
+- Seed manifest resynced to klanker dev (`klanker#339`/`#340`): 7 new attrs (5 `fleet_key:*` owner-lifecycle for hub-published fleet pubkey directory, 2 `user_key:*` user-private for user-plane signer pinning) — 135 attrs total; local checkout resync adds `notif:scope` — 136 attrs total.
+
+### Changed
+
+- `cryptography` is now an explicit runtime dependency for Ed25519 verification, X25519 key agreement, HKDF, and AES-GCM. No PyNaCl dependency is introduced.
 
 ## [0.1.0] - 2026-12-14
 

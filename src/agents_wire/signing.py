@@ -1,8 +1,7 @@
 """Signed-envelope contract profile ``oplog-sig-ed25519/1``.
 
-This package is stdlib-only and deliberately does not implement Ed25519
-cryptography; that lives in ``agents-keys``. What lives here is the exact
-wire contract a consuming signer/verifier must agree on byte-for-byte:
+This module defines the exact wire contract a consuming signer/verifier
+must agree on byte-for-byte; host key custody remains in ``agents-keys``:
 
 * the ``auth`` object shape (``{"v": 1, "signer": did:key:z…, "sig": …}``),
 * the scope grammar (``ws:<id>`` / ``user:<id>``) the signature binds to,
