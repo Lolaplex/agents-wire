@@ -28,7 +28,7 @@ class ManifestExtractionTests(unittest.TestCase):
         parts = _assigned_dicts(KLANKER_SRC / "store_domains.py", {
             "MIGRATE_ATTRS", "NOTIF_ATTRS", "NOTIF_PREF_ATTRS", "MAP_ATTRS",
             "BOARD_ATTRS", "INBOX_ATTRS", "UFILE_ATTRS", "STATE_ATTRS", "ARTIFACT_ATTRS",
-            "SCHED_RUN_ATTRS", "SIGNER_REV_ATTRS",
+            "SCHED_RUN_ATTRS", "SIGNER_REV_ATTRS", "FLEET_KEY_ATTRS", "USER_KEY_ATTRS",
         })
         expected = dict(msg)
         for rows in parts.values():
@@ -39,8 +39,8 @@ class ManifestExtractionTests(unittest.TestCase):
         }
         for name, spec in expected.items():
             self.assertEqual(actual.get(name), spec, name)
-        self.assertEqual(len(expected), 112)
-        self.assertEqual(len(actual), 128)  # 112 klanker attrs + 16 agents-store core attrs
+        self.assertEqual(len(expected), 119)
+        self.assertEqual(len(actual), 135)  # 119 klanker attrs + 16 agents-store core attrs
 
 
 if __name__ == "__main__":

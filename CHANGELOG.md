@@ -6,6 +6,10 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+### Added
+
+- Seed manifest resynced to klanker dev (`klanker#339`/`#340`): 7 new attrs (5 `fleet_key:*` owner-lifecycle for hub-published fleet pubkey directory, 2 `user_key:*` user-private for user-plane signer pinning) — 135 attrs total.
+
 ## [0.1.0] - 2026-12-14
 
 ### Changed
