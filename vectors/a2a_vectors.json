@@ -1,0 +1,141 @@
+{
+  "format": "agents-a2a-vectors/1",
+  "message": {
+    "seed_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "input": {
+      "message_id": "msg-vector-a-1",
+      "conversation_id": "conv-vector-1",
+      "root_task_id": "root-vector-1",
+      "parent_message_id": null,
+      "kind": "request",
+      "sender": {
+        "host_id": "host-a",
+        "ws_id": "ws-alpha",
+        "persona": "A"
+      },
+      "to": {
+        "did": null,
+        "host_id": "host-b",
+        "ws_id": "ws-alpha",
+        "persona": "B"
+      },
+      "lineage": [
+        "A@ws-alpha"
+      ],
+      "hop_count": 0,
+      "max_hops": 4,
+      "budget": {
+        "max_messages": 8,
+        "max_fanout": 2
+      },
+      "idempotency_key": "idem-vector-a-1",
+      "issued_at": 1700000000,
+      "expires_at": 1700000120,
+      "nonce": "0123456789abcdef",
+      "payload": {
+        "subject": "vector subject",
+        "text": "vector hello",
+        "parts": [
+          {
+            "type": "text",
+            "text": "vector hello"
+          }
+        ],
+        "metadata": {
+          "vector": true,
+          "n": 1
+        }
+      }
+    },
+    "envelope": {
+      "v": "a2a-msg-ed25519/1",
+      "message_id": "msg-vector-a-1",
+      "conversation_id": "conv-vector-1",
+      "root_task_id": "root-vector-1",
+      "parent_message_id": null,
+      "kind": "request",
+      "from": {
+        "host_id": "host-a",
+        "ws_id": "ws-alpha",
+        "persona": "A",
+        "did": "did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd"
+      },
+      "to": {
+        "did": null,
+        "host_id": "host-b",
+        "ws_id": "ws-alpha",
+        "persona": "B"
+      },
+      "lineage": [
+        "A@ws-alpha"
+      ],
+      "hop_count": 0,
+      "max_hops": 4,
+      "budget": {
+        "max_messages": 8,
+        "max_fanout": 2
+      },
+      "idempotency_key": "idem-vector-a-1",
+      "issued_at": 1700000000,
+      "expires_at": 1700000120,
+      "nonce": "0123456789abcdef",
+      "payload_sha256": "a000b5dfa673adef13fd844a6c026b55939b5bc9a91a09247ab4b1c2d2fdc3dd",
+      "payload": {
+        "subject": "vector subject",
+        "text": "vector hello",
+        "parts": [
+          {
+            "type": "text",
+            "text": "vector hello"
+          }
+        ],
+        "metadata": {
+          "vector": true,
+          "n": 1
+        }
+      },
+      "auth": {
+        "v": "a2a-msg-ed25519/1",
+        "signer": "did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd",
+        "sig": "S-kF5Xs7cYK_DsMUBKST3sKm5c4F-uFzvp2BYwjMvRqhlZhivUJ5uX1gaY73X3fT4a_hVXL69nPw8EBny-uCBw"
+      }
+    },
+    "preimage_sha256": "a1f2a095d7ddaebd3b66a7e3e422006ea425f44fb324d3a055389ff43189103e",
+    "preimage_byte_length": 806
+  },
+  "claim": {
+    "seed_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "input": {
+      "claim_id": "claim-vector-1",
+      "message_id": "msg-vector-a-1",
+      "ws_id": "ws-alpha",
+      "persona": "A",
+      "claimer_device_id": "device-a",
+      "fence_token": 7,
+      "lease_sec": 120,
+      "issued_at": 1700000000,
+      "nonce": "fedcba9876543210"
+    },
+    "envelope": {
+      "v": "a2a-claim-ed25519/1",
+      "claim_id": "claim-vector-1",
+      "message_id": "msg-vector-a-1",
+      "ws_id": "ws-alpha",
+      "persona": "A",
+      "claimer_device_id": "device-a",
+      "claimer_did": "did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd",
+      "fence_token": 7,
+      "lease_sec": 120,
+      "issued_at": 1700000000,
+      "expires_at": 1700000120,
+      "nonce": "fedcba9876543210",
+      "auth": {
+        "v": "a2a-claim-ed25519/1",
+        "signer": "did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd",
+        "sig": "v5cg3N0QFdkQNznGrWMjJwNuj-ctarbxTWcCphIBjWf949vrbj1j-sPOG0jEyzu9q8xovNiigZHjT_2Do8WBDg"
+      }
+    },
+    "preimage_sha256": "2d4034a1c12a212afbd186887e2f9ecfd26101e7ad6757b434821a4b5a601c85",
+    "preimage_byte_length": 347
+  }
+}

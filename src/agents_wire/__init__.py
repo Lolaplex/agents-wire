@@ -6,6 +6,28 @@ WIRE_DATOM_ENVELOPE_VERSION = 1
 WIRE_EVENTS_ENVELOPE_VERSION = 2
 WIRE_BATCH_VERSION = 1
 
+from .a2a import (  # noqa: E402
+    A2A_CLAIM_DOMAIN,
+    A2A_CLAIM_PROFILE,
+    A2A_DEFAULT_MAX_HOPS,
+    A2A_KINDS,
+    A2A_MAX_HOPS_CEILING,
+    A2A_MAX_LEASE_SEC,
+    A2A_MAX_PAYLOAD_BYTES,
+    A2A_MSG_DOMAIN,
+    A2A_MSG_PROFILE,
+    A2AExpiryError,
+    A2ALoopGuardError,
+    A2APayloadLimitError,
+    A2ASignatureError,
+    A2AWireError,
+    claim_winner,
+    sign_a2a_claim,
+    sign_a2a_message,
+    validate_a2a_transition,
+    verify_a2a_claim,
+    verify_a2a_message,
+)
 from .canon import (  # noqa: E402
     CANONICALIZATION_PROFILE,
     canonical_datoms,
