@@ -6,6 +6,10 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ## [Unreleased]
 
+### Added
+
+- Signed inter-persona/inter-klanker A2A wire profiles `a2a-msg-ed25519/1` and `a2a-claim-ed25519/1`: canonical Ed25519 envelopes with strict schema, payload digest/size ceiling, expiry/skew checks, trusted signer binding, hop/lineage cycle guards, monotonic transition budgets, deterministic lease-claim tie-breaking, and golden conformance vectors.
+
 ## [0.2.0] - 2026-12-14
 
 ### Added

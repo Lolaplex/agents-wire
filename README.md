@@ -12,7 +12,7 @@ The package makes explicit the wire rules that `agents-sync`, `agents-store`, `k
 - origin/actor grammar and echo-suppression predicates;
 - tx op and scrub-note vocabulary;
 - synced-attribute manifest validation;
-- signed workspace-grant, remote-dispatch, and snapshot/floor profiles;
+- signed workspace-grant, remote-dispatch, snapshot/floor, and inter-persona/inter-klanker A2A message/claim profiles;
 - Ed25519/X25519 conversion, plane-key wrapping, and op payload E2E encryption profiles;
 - machine-readable conformance/golden vectors.
 
