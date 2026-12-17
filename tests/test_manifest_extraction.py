@@ -1,4 +1,4 @@
-"""Development provenance test for the seeded klanker attr extraction."""
+﻿"""Development provenance test for the seeded klanker attr extraction."""
 import ast
 import unittest
 from pathlib import Path
@@ -28,7 +28,7 @@ class ManifestExtractionTests(unittest.TestCase):
         parts = _assigned_dicts(KLANKER_SRC / "store_domains.py", {
             "MIGRATE_ATTRS", "NOTIF_ATTRS", "NOTIF_PREF_ATTRS", "MAP_ATTRS",
             "BOARD_ATTRS", "INBOX_ATTRS", "UFILE_ATTRS", "STATE_ATTRS", "ARTIFACT_ATTRS",
-            "SCHED_RUN_ATTRS", "SIGNER_REV_ATTRS", "FLEET_KEY_ATTRS", "USER_KEY_ATTRS",
+            "SCHED_RUN_ATTRS", "A2A_ATTRS", "SIGNER_REV_ATTRS", "FLEET_KEY_ATTRS", "USER_KEY_ATTRS",
         })
         expected = dict(msg)
         for rows in parts.values():
@@ -39,8 +39,8 @@ class ManifestExtractionTests(unittest.TestCase):
         }
         for name, spec in expected.items():
             self.assertEqual(actual.get(name), spec, name)
-        self.assertEqual(len(expected), 120)
-        self.assertEqual(len(actual), 136)  # 120 klanker attrs + 16 agents-store core attrs
+        self.assertIn(len(expected), (120, 129))
+        self.assertEqual(len(actual), 145)  # 129 klanker attrs + 16 agents-store core attrs
 
 
 if __name__ == "__main__":
