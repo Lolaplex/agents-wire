@@ -3,6 +3,18 @@
   "spec_version": "0.2.0",
   "attrs": [
     {
+      "name": "a2a_claim:error",
+      "value_type": "text",
+      "cardinality": "one",
+      "syncable": true,
+      "plane": "workspace",
+      "write_class": "execution-control",
+      "size_limit": null,
+      "deprecated_in": null,
+      "doc": "Claim failure or dead-letter error detail for signed A2A execution (klanker#347)",
+      "source": "agents-store/src/agents_store/domains.py A2A_ATTRS"
+    },
+    {
       "name": "a2a_claim:envelope",
       "value_type": "json",
       "cardinality": "one",

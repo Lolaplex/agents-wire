@@ -8,6 +8,8 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ### Added
 
+- Cross-klanker federation wire profiles: signed agent cards (`a2a-card/1`), scoped federation grants (`fed-grant-ed25519/1`), and encrypt-then-sign message envelopes (`e2e-a2a/1`) using ephemeral/static X25519 plus AES-256-GCM so relays only handle opaque ciphertext. Verification fails closed for schema, signature, expiry, scope, sender/recipient binding, key agreement, tampering, and clock-skew violations.
+- Seed manifest resynced with the canonical agents-store domain registry for `a2a_claim:error`; the extraction provenance test now follows klanker's compatibility re-export instead of requiring duplicate inline registry assignments.
 - Signed inter-persona/inter-klanker A2A wire profiles `a2a-msg-ed25519/1` and `a2a-claim-ed25519/1`: canonical Ed25519 envelopes with strict schema, payload digest/size ceiling, expiry/skew checks, trusted signer binding, hop/lineage cycle guards, monotonic transition budgets, deterministic lease-claim tie-breaking, and golden conformance vectors.
 
 ## [0.2.0] - 2026-12-14
