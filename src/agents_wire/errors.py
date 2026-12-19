@@ -43,3 +43,7 @@ class SnapshotError(WireError):
 
 class CryptoError(WireError):
     """E2E key wrapping or op payload encryption fails closed."""
+
+
+class FederationError(WireError):
+    """A cross-klanker federation wire object violates its contract."""
