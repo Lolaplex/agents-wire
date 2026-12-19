@@ -169,7 +169,7 @@ class ManifestTests(unittest.TestCase):
     def test_seed_manifest_valid_and_nonempty(self):
         doc = load_seed_manifest()
         self.assertEqual(doc["manifest"], "agents-oplog-attrs")
-        self.assertEqual(len(doc["attrs"]), 146)
+        self.assertEqual(len(doc["attrs"]), 151)
         names = {row["name"] for row in doc["attrs"]}
         self.assertIn("msg:session", names)
         self.assertIn("state:value", names)
@@ -177,6 +177,8 @@ class ManifestTests(unittest.TestCase):
         self.assertIn("artifact:row", names)
         self.assertIn("sched_run:status", names)
         self.assertIn("signer_rev:did", names)
+        self.assertIn("mission:meta", names)
+        self.assertIn("mission:link", names)
 
 
 if __name__ == "__main__":

@@ -47,6 +47,7 @@ class ManifestExtractionTests(unittest.TestCase):
             "MIGRATE_ATTRS", "NOTIF_ATTRS", "NOTIF_PREF_ATTRS", "MAP_ATTRS",
             "BOARD_ATTRS", "INBOX_ATTRS", "UFILE_ATTRS", "STATE_ATTRS", "ARTIFACT_ATTRS",
             "SCHED_RUN_ATTRS", "A2A_ATTRS", "SIGNER_REV_ATTRS", "FLEET_KEY_ATTRS", "USER_KEY_ATTRS",
+            "MISSION_ATTRS",
         })
         if "MSG_ATTRS" not in msg_rows or not parts:
             self.skipTest("canonical domain attr source unavailable")
