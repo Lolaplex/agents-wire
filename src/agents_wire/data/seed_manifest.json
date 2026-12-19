@@ -567,6 +567,66 @@
       "source": "klanker/src/klanker/store_domains.py ensure_domains data"
     },
     {
+      "name": "mission:link",
+      "value_type": "json",
+      "cardinality": "many",
+      "syncable": true,
+      "plane": "workspace",
+      "write_class": "collaborative-document",
+      "size_limit": null,
+      "deprecated_in": null,
+      "doc": "Typed mission link {id, kind, ref} to task/artifact/evidence (klanker#390)",
+      "source": "agents-store/src/agents_store/domains.py MISSION_ATTRS"
+    },
+    {
+      "name": "mission:meta",
+      "value_type": "json",
+      "cardinality": "one",
+      "syncable": true,
+      "plane": "workspace",
+      "write_class": "collaborative-document",
+      "size_limit": null,
+      "deprecated_in": null,
+      "doc": "Mission project-layer meta blob {title, goal, status, workspace_id, auto_managed, title_locked, status_locked, created_at, updated_at, closed_at} (klanker#390)",
+      "source": "agents-store/src/agents_store/domains.py MISSION_ATTRS"
+    },
+    {
+      "name": "mission:milestone",
+      "value_type": "json",
+      "cardinality": "many",
+      "syncable": true,
+      "plane": "workspace",
+      "write_class": "collaborative-document",
+      "size_limit": null,
+      "deprecated_in": null,
+      "doc": "Mission timeline milestone {id, ts, kind, text, evidence_ref} (klanker#390)",
+      "source": "agents-store/src/agents_store/domains.py MISSION_ATTRS"
+    },
+    {
+      "name": "mission:participant",
+      "value_type": "text",
+      "cardinality": "many",
+      "syncable": true,
+      "plane": "workspace",
+      "write_class": "collaborative-document",
+      "size_limit": null,
+      "deprecated_in": null,
+      "doc": "Linked specialist_id participant of a mission (klanker#390)",
+      "source": "agents-store/src/agents_store/domains.py MISSION_ATTRS"
+    },
+    {
+      "name": "mission:summary",
+      "value_type": "json",
+      "cardinality": "one",
+      "syncable": true,
+      "plane": "workspace",
+      "write_class": "collaborative-document",
+      "size_limit": null,
+      "deprecated_in": null,
+      "doc": "Mission summary blob {decisions, outcomes, open_questions, next_action} (klanker#390)",
+      "source": "agents-store/src/agents_store/domains.py MISSION_ATTRS"
+    },
+    {
       "name": "more:actor",
       "value_type": "text",
       "cardinality": "one",
