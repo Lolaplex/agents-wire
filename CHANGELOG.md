@@ -8,6 +8,8 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ### Added
 
+- Seed manifest resynced for OWN-1 uid-authoritative ownership/sync domains (klanker#397): 42 new attrs across `user_device:*`, `user_ws:*`, `ws_member:*`, `user_specialist:*`, `chat_session:*`, and `chat_msg:*` — 195 attrs total. User-plane device/workspace grant rows are `owner-lifecycle`; personal specialists and private continuum chat rows are `user-private`; workspace membership rows are workspace-plane `owner-lifecycle`. Extraction coverage now checks exact domain schemas plus plane/write-class contracts.
+
 - Seed manifest resynced for the unified needs-you queue and per-mission outcome budgets (klanker#396, MISSION-2): `needs_you:meta` plus `mission:budget` as execution-control attrs — 153 attrs total; extraction test now covers `NEEDS_YOU_ATTRS`.
 
 - Seed manifest resynced with the canonical agents-store domain registry for the mission project layer (klanker#390, MISSION-1): 5 new `mission:*` collaborative-document attrs (`mission:meta`, `mission:summary`, `mission:participant`, `mission:milestone`, `mission:link`) — 151 attrs total; extraction test now covers `MISSION_ATTRS`.
