@@ -627,6 +627,30 @@
       "source": "agents-store/src/agents_store/domains.py MISSION_ATTRS"
     },
     {
+      "name": "mission:budget",
+      "value_type": "json",
+      "cardinality": "one",
+      "syncable": true,
+      "plane": "workspace",
+      "write_class": "execution-control",
+      "size_limit": null,
+      "deprecated_in": null,
+      "doc": "Per-mission outcome budget blob {token_budget, time_budget_s, max_parallel_children, stop_condition, spent_tokens, elapsed_s, paused, paused_reason} (klanker#396)",
+      "source": "agents-store/src/agents_store/domains.py MISSION_ATTRS/NEEDS_YOU_ATTRS"
+    },
+    {
+      "name": "needs_you:meta",
+      "value_type": "json",
+      "cardinality": "one",
+      "syncable": true,
+      "plane": "workspace",
+      "write_class": "execution-control",
+      "size_limit": null,
+      "deprecated_in": null,
+      "doc": "Unified needs-you queue item blob {id, type, title, recommended_action, evidence_ref, blocking_mission_id, created_at, status, resolution} (klanker#396)",
+      "source": "agents-store/src/agents_store/domains.py MISSION_ATTRS/NEEDS_YOU_ATTRS"
+    },
+    {
       "name": "more:actor",
       "value_type": "text",
       "cardinality": "one",

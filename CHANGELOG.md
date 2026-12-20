@@ -8,6 +8,8 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 
 ### Added
 
+- Seed manifest resynced for the unified needs-you queue and per-mission outcome budgets (klanker#396, MISSION-2): `needs_you:meta` plus `mission:budget` as execution-control attrs — 153 attrs total; extraction test now covers `NEEDS_YOU_ATTRS`.
+
 - Seed manifest resynced with the canonical agents-store domain registry for the mission project layer (klanker#390, MISSION-1): 5 new `mission:*` collaborative-document attrs (`mission:meta`, `mission:summary`, `mission:participant`, `mission:milestone`, `mission:link`) — 151 attrs total; extraction test now covers `MISSION_ATTRS`.
 
 - Cross-klanker federation wire profiles: signed agent cards (`a2a-card/1`), scoped federation grants (`fed-grant-ed25519/1`), and encrypt-then-sign message envelopes (`e2e-a2a/1`) using ephemeral/static X25519 plus AES-256-GCM so relays only handle opaque ciphertext. Verification fails closed for schema, signature, expiry, scope, sender/recipient binding, key agreement, tampering, and clock-skew violations.
