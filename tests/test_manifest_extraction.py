@@ -47,7 +47,8 @@ class ManifestExtractionTests(unittest.TestCase):
             "MIGRATE_ATTRS", "NOTIF_ATTRS", "NOTIF_PREF_ATTRS", "MAP_ATTRS",
             "BOARD_ATTRS", "INBOX_ATTRS", "UFILE_ATTRS", "STATE_ATTRS", "ARTIFACT_ATTRS",
             "SCHED_RUN_ATTRS", "A2A_ATTRS", "SIGNER_REV_ATTRS", "FLEET_KEY_ATTRS", "USER_KEY_ATTRS",
-            "MISSION_ATTRS", "NEEDS_YOU_ATTRS",
+            "MISSION_ATTRS", "NEEDS_YOU_ATTRS", "USER_DEVICE_ATTRS", "USER_WS_ATTRS",
+            "WS_MEMBER_ATTRS", "USER_SPECIALIST_ATTRS", "CHAT_SESSION_ATTRS", "CHAT_MSG_ATTRS",
         })
         if "MSG_ATTRS" not in msg_rows or not parts:
             self.skipTest("canonical domain attr source unavailable")
@@ -62,6 +63,23 @@ class ManifestExtractionTests(unittest.TestCase):
             self.assertEqual(actual.get(name), spec, name)
         self.assertGreaterEqual(len(expected), 120)
         self.assertEqual(len(actual), len(expected) + 16)  # klanker attrs + agents-store core attrs
+
+    def test_own1_seed_rows_have_plane_and_write_class_contracts(self):
+        rows = load_seed_manifest()["attrs"]
+        expectations = {
+            "user_device:": (9, "user", "owner-lifecycle"),
+            "user_ws:": (6, "user", "owner-lifecycle"),
+            "ws_member:": (6, "workspace", "owner-lifecycle"),
+            "user_specialist:": (7, "user", "user-private"),
+            "chat_session:": (6, "user", "user-private"),
+            "chat_msg:": (8, "user", "user-private"),
+        }
+        for prefix, (count, plane, write_class) in expectations.items():
+            matches = [row for row in rows if row["name"].startswith(prefix)]
+            self.assertEqual(len(matches), count, prefix)
+            for row in matches:
+                self.assertEqual((row["plane"], row["write_class"]), (plane, write_class), row["name"])
+                self.assertTrue(row["syncable"], row["name"])
 
 
 if __name__ == "__main__":
