@@ -7,6 +7,7 @@ The format is based on Keep a Changelog, and this project adheres to Semantic Ve
 ## [Unreleased]
 
 ### Added
+- Added signed workspace control-frame helper `agents_wire.control` (`ws-control-ed25519/1`, `build_control_auth`, fail-closed `verify_control_auth`).
 
 - Seed manifest resynced for OWN-1 uid-authoritative ownership/sync domains (klanker#397): 42 new attrs across `user_device:*`, `user_ws:*`, `ws_member:*`, `user_specialist:*`, `chat_session:*`, and `chat_msg:*` — 195 attrs total. User-plane device/workspace grant rows are `owner-lifecycle`; personal specialists and private continuum chat rows are `user-private`; workspace membership rows are workspace-plane `owner-lifecycle`. Extraction coverage now checks exact domain schemas plus plane/write-class contracts.
 
